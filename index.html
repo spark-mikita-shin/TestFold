@@ -3,107 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#b9a58a">
+<meta name="theme-color" content="#0e1120">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fold Tactics">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>Fold Tactics（フォールド・タクティクス）</title>
 <style>
-:root{--ai:#2B4C7E;--sumi:#2C2C2C;--kin:#C5A059;--shu:#d2452c;--washi:#f4ecd8;--washi2:#ebe0c6;--ink:#3a3128;--desk1:#b9a58a;--desk2:#a8937a;--cell:56px}
+:root{--ai:#2B4C7E;--sumi:#2C2C2C;--kin:#C5A059;--shu:#d2452c;--washi:#f2e6cc;--washi2:#ead9b8;--ink:#f1e4c8;--cell:56px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;background:var(--desk1)}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;background:#12121c}
 body{background:
-  repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),
-  repeating-linear-gradient(88deg,rgba(80,50,20,.05) 0 1px,transparent 1px 23px),
-  linear-gradient(180deg,#c3ae92,#a8937a)}
+  radial-gradient(ellipse 70% 45% at 50% 42%,rgba(255,150,60,.20),transparent 70%),
+  radial-gradient(ellipse 120% 60% at 50% 110%,rgba(120,40,20,.35),transparent 70%),
+  linear-gradient(180deg,#0e1120 0%,#1a1626 45%,#261915 100%)}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-#app{height:100dvh;display:flex;flex-direction:column;max-width:720px;margin:0 auto;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
+#app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;max-width:720px;margin:0 auto;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
 header{display:flex;align-items:center;gap:8px;padding:8px 2px 4px}
 .title{flex:1;min-width:0}
-.title b{display:block;font-size:18px;letter-spacing:.06em}
-.title small{font-size:11px;opacity:.75}
-.pill{background:rgba(244,236,216,.85);border:1px solid rgba(60,40,20,.25);border-radius:6px;padding:4px 8px;font-size:13px;box-shadow:0 2px 0 rgba(60,40,20,.18);white-space:nowrap}
+.title b{display:block;font-size:18px;letter-spacing:.08em;color:#f6e7c4;text-shadow:0 0 12px rgba(255,170,80,.35)}
+.title small{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.pill{background:rgba(20,16,24,.6);border:1px solid rgba(197,160,89,.55);border-radius:6px;padding:4px 8px;font-size:13px;white-space:nowrap;color:#f3dfb2}
 .moves{display:flex;align-items:center;gap:3px}
-.moves i{width:14px;height:14px;display:inline-block;background:var(--shu);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);opacity:.9}
-.moves i.used{background:#b8ab95;opacity:.5}
-.iconbtn{width:38px;height:38px;border-radius:8px;border:1px solid rgba(60,40,20,.3);background:rgba(244,236,216,.9);box-shadow:0 2px 0 rgba(60,40,20,.25);font-size:18px;display:flex;align-items:center;justify-content:center}
-.iconbtn:active{transform:translateY(2px);box-shadow:none}
-#msg{min-height:40px;text-align:center;font-size:14px;line-height:1.4;padding:4px 6px;display:flex;align-items:center;justify-content:center}
-#msg.warn{color:#a3271a;font-weight:bold}
+.moves i{width:13px;height:13px;display:inline-block;background:linear-gradient(135deg,#ff8a5c 0 50%,#c23a22 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 0 3px rgba(255,120,60,.7))}
+.moves i.used{background:#5a4c44;filter:none;opacity:.6}
+.iconbtn{width:38px;height:38px;border-radius:8px;border:1px solid rgba(197,160,89,.55);background:rgba(20,16,24,.6);font-size:18px;display:flex;align-items:center;justify-content:center;color:#f3dfb2}
+.iconbtn:active{transform:translateY(2px)}
+#msg{min-height:40px;text-align:center;font-size:14px;line-height:1.4;padding:4px 6px;display:flex;align-items:center;justify-content:center;color:#efdcb6}
+#msg.warn{color:#ff8b6e;font-weight:bold;text-shadow:0 0 8px rgba(255,80,40,.4)}
 #stageWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
-#desk{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1400px}
-#paper{position:absolute;background-color:var(--washi);border-radius:2px;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease;
-  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 22px rgba(60,40,20,.28),0 2px 4px rgba(60,40,20,.2);
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
-  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='turbulence' baseFrequency='.012 .09' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .6  0 0 0 0 .5  0 0 0 0 .3  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")}
-.layer{position:absolute;pointer-events:none;background:rgba(120,90,50,.07);box-shadow:inset 0 0 0 1px rgba(120,90,50,.08)}
-.layer.l3{background:rgba(120,90,50,.13)}
-.flapEdge{position:absolute;pointer-events:none}
-.crease{position:absolute;pointer-events:none;background:rgba(255,255,255,.85);box-shadow:0 0 3px rgba(255,255,255,.9),0 0 1px rgba(120,90,50,.5)}
+#desk{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1200px}
+#paper{position:absolute;background-color:var(--washi);border-radius:1px;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease;
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 0 0 1px rgba(120,80,40,.25),0 22px 40px rgba(0,0,0,.6),0 4px 8px rgba(0,0,0,.4),0 0 70px rgba(255,150,60,.18);
+  background-image:linear-gradient(135deg,rgba(255,246,220,.55),rgba(255,240,210,0) 45%,rgba(120,60,20,.16)),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .18  0 0 0 .12 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='turbulence' baseFrequency='.012 .09' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .6  0 0 0 0 .45  0 0 0 0 .25  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")}
+/* 折り重なった部分＝紙の裏（青海波の千代紙） */
+.layer{position:absolute;pointer-events:none;background-color:rgba(214,96,62,.10);
+  background-image:radial-gradient(circle at 50% 100%,transparent 0 22%,rgba(196,72,40,.30) 23% 27%,transparent 28% 42%,rgba(196,72,40,.30) 43% 47%,transparent 48% 62%,rgba(196,72,40,.30) 63% 67%,transparent 68%);
+  background-size:calc(var(--cell)*.5) calc(var(--cell)*.25);box-shadow:inset 0 0 0 .5px rgba(150,60,30,.2)}
+.layer.l3{background-color:rgba(214,96,62,.2)}
+.crease{position:absolute;pointer-events:none}
+.crease.v{width:8px !important;margin-left:-3px;background:linear-gradient(90deg,transparent,rgba(110,60,20,.22) 35%,rgba(255,255,255,.95) 50%,rgba(110,60,20,.12) 65%,transparent)}
+.crease.h{height:8px !important;margin-top:-3px;background:linear-gradient(180deg,transparent,rgba(110,60,20,.22) 35%,rgba(255,255,255,.95) 50%,rgba(110,60,20,.12) 65%,transparent)}
 svg.grid{position:absolute;pointer-events:none;overflow:visible}
-.unit{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:left .3s ease,top .3s ease;z-index:5}
-.unit svg{width:84%;height:84%;filter:drop-shadow(1px 2px 0 rgba(40,25,10,.28)) drop-shadow(0 3px 3px rgba(40,25,10,.18));overflow:visible}
+.unit{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:left .3s ease,top .3s ease;z-index:5;perspective:300px}
+.unit svg{width:88%;height:88%;overflow:visible;transform-origin:50% 90%;
+  filter:drop-shadow(3px 5px 2px rgba(40,18,4,.45)) drop-shadow(0 0 1px rgba(0,0,0,.3));animation:bob 2.8s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2.5px) rotate(-1.5deg)}}
+.unit.t-archer svg{animation:flap 1.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes flap{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(.94)}}
+.unit.t-foe svg{animation:prowl 2.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes prowl{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-1px)}}
+.unit.born svg{animation:unfold .7s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--d,0s)}
+@keyframes unfold{0%{transform:rotateX(88deg) scale(.3);opacity:0}60%{opacity:1}100%{transform:rotateX(0) scale(1)}}
 .unit.ghost{opacity:.5;z-index:7}
-.unit.ghost svg{filter:none}
+.unit.ghost svg{filter:none;animation:none}
 .unit.hide{visibility:hidden}
-.unit.dead{opacity:0;transform:scale(.3) rotate(30deg);transition:opacity .4s,transform .4s}
-.atk{position:absolute;pointer-events:none;background:rgba(210,69,44,.28);border:1.5px solid rgba(210,69,44,.65);border-radius:3px;z-index:4}
+.unit.dead{opacity:0;transform:scale(.3) rotate(40deg);transition:opacity .4s,transform .4s}
+.atk{position:absolute;pointer-events:none;background:rgba(210,69,44,.26);border:1.5px solid rgba(210,69,44,.7);border-radius:2px;z-index:4}
 .atk.obj{background:rgba(255,40,20,.45);animation:blink .5s steps(2) infinite}
 .coll{position:absolute;pointer-events:none;z-index:8;background:rgba(220,30,20,.35);border:2px solid #c81e14;animation:blink .5s steps(2) infinite}
 .coll::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--cell)*.5);font-weight:bold;text-shadow:0 0 3px #800}
 @keyframes blink{50%{opacity:.45}}
-.foldzone{position:absolute;pointer-events:none;background:rgba(43,76,126,.12);z-index:3;border:1px dashed rgba(43,76,126,.35)}
+.foldzone{position:absolute;pointer-events:none;background:rgba(43,76,126,.14);z-index:3;border:1px dashed rgba(43,76,126,.45)}
 .foldline{position:absolute;pointer-events:none;z-index:9}
 .cz{position:absolute;z-index:6}
-.handle{position:absolute;z-index:10;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6a5a48;background:rgba(244,236,216,.75);border:1px solid rgba(90,70,40,.35);border-radius:4px;box-shadow:0 1px 0 rgba(60,40,20,.2)}
+.handle{position:absolute;z-index:10;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f6ead0,#d9c49c);border:none;border-radius:2px;box-shadow:2px 3px 4px rgba(0,0,0,.45);clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
 .handle::before{content:"";width:0;height:0}
-.handle.v::before{border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #8a7458}
-.handle.h::before{border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid #8a7458}
-.handle.sel{background:#fff6d8;border-color:var(--shu)}
-.handle.sel::before{border-top-color:var(--shu);border-left-color:var(--shu)}
-.arrow{position:absolute;z-index:12;border:2px solid var(--ai);background:rgba(255,252,240,.95);color:var(--ai);border-radius:22px;padding:6px 10px;font-size:13px;font-weight:bold;box-shadow:0 3px 0 rgba(43,76,126,.35);white-space:nowrap;transform:translate(-50%,-50%)}
+.handle.v::before{border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #7a5a36}
+.handle.h::before{border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid #7a5a36}
+.handle.sel{background:linear-gradient(135deg,#ff9c74,#d2452c)}
+.handle.sel::before{border-top-color:#fff;border-left-color:#fff}
+.handle.hint{animation:hintpulse .8s ease-in-out infinite}
+@keyframes hintpulse{50%{box-shadow:0 0 0 5px rgba(255,190,90,.6),2px 3px 4px rgba(0,0,0,.45)}}
+.arrow{position:absolute;z-index:12;border:2px solid var(--ai);background:rgba(255,250,236,.96);color:var(--ai);border-radius:22px;padding:6px 10px;font-size:13px;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,.35);white-space:nowrap;transform:translate(-50%,-50%)}
 .arrow.armed{background:var(--ai);color:#fff;animation:pulse .9s ease-in-out infinite}
 .arrow.blocked{border-color:#c81e14;color:#c81e14;background:#fff0ec}
-@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(43,76,126,.25),0 3px 0 rgba(43,76,126,.35)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,200,120,.35),0 3px 8px rgba(0,0,0,.35)}}
 .flap{position:absolute;z-index:20;transform-style:preserve-3d;pointer-events:none}
-.flap .face{position:absolute;inset:0;backface-visibility:hidden;background:var(--washi);box-shadow:0 0 0 1px rgba(120,90,50,.15)}
-.flap .back{transform:rotateY(180deg);background:var(--washi2)}
-.flap.hz .back{transform:rotateX(180deg)}
-.flap .unit{transition:none}
+.flap .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-color:var(--washi);box-shadow:0 0 0 1px rgba(120,90,50,.2)}
+.flap .back{transform:rotateY(180deg) translateZ(.5px);background-color:#e9b49a;
+  background-image:radial-gradient(circle at 50% 100%,transparent 0 22%,rgba(170,50,25,.45) 23% 27%,transparent 28% 42%,rgba(170,50,25,.45) 43% 47%,transparent 48% 62%,rgba(170,50,25,.45) 63% 67%,transparent 68%);
+  background-size:calc(var(--cell)*.5) calc(var(--cell)*.25)}
+.flap.hz .back{transform:rotateX(180deg) translateZ(.5px)}
+.flap .unit{transition:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap .face:not(.back){transform:translateZ(.5px)}
+.flap .back{z-index:1}
+.flap .unit svg{animation:none}
+.flap .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.35));opacity:0;backface-visibility:hidden}
 canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:30}
 footer{display:flex;flex-direction:column;gap:6px;padding:6px 0 10px}
 .btns{display:flex;gap:8px}
-.btn{flex:1;border:1px solid rgba(60,40,20,.35);background:rgba(244,236,216,.95);border-radius:8px;padding:10px 6px;font-size:15px;box-shadow:0 3px 0 rgba(60,40,20,.25)}
-.btn:active{transform:translateY(3px);box-shadow:none}
+.btn{flex:1;border:none;background:linear-gradient(135deg,#f6ead0,#dcc7a0);color:#3a2a1a;border-radius:3px;padding:10px 6px;font-size:15px;box-shadow:2px 4px 8px rgba(0,0,0,.45);clip-path:polygon(0 0,100% 0,100% 78%,94% 100%,0 100%)}
+.btn:active{transform:translateY(2px)}
 .btn:disabled{opacity:.45}
-.btn.ai{background:var(--ai);color:#fff;border-color:#1d355a}
+.btn.ai{background:linear-gradient(135deg,#4f78b4,#2B4C7E);color:#fff}
+.btn.shu{background:linear-gradient(135deg,#ff8a5c,#c23a22);color:#fff}
 .legend{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.lg{background:rgba(244,236,216,.8);border:1px solid rgba(60,40,20,.2);border-radius:6px;padding:4px;display:flex;align-items:center;gap:4px;font-size:11px}
-.lg svg.mini{width:30px;height:30px;flex:none}
+.lg{background:rgba(20,16,24,.55);border:1px solid rgba(197,160,89,.35);border-radius:4px;padding:4px;display:flex;align-items:center;gap:4px;font-size:11px;color:#ecd9b2}
+.lg .ic{width:26px;height:26px;flex:none}
+.lg svg.mini{width:28px;height:28px;flex:none}
 .lg span{line-height:1.25;min-width:0}.lg span b{display:block;font-size:11px;white-space:nowrap;letter-spacing:-.03em}
-@media (max-width:420px){.lg{flex-direction:column;text-align:center;font-size:10px;gap:2px}.lg svg.mini{width:26px;height:26px}}
-.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(50,35,20,.45);padding:18px}
-.card{background:var(--washi);border-radius:4px;padding:20px 18px;width:min(100%,380px);box-shadow:0 14px 30px rgba(30,20,10,.4);text-align:center;position:relative;background-image:inherit}
+@media (max-width:420px){.lg{flex-direction:column;text-align:center;font-size:10px;gap:2px}.lg .row{display:flex;gap:2px;align-items:center}}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(8,6,12,.62);padding:14px;backdrop-filter:blur(2px)}
+.card{color:#3a2a1a;background-color:var(--washi);border-radius:2px;padding:20px 16px;width:min(100%,400px);max-height:92dvh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.7),0 0 60px rgba(255,150,60,.15);text-align:center;position:relative;
+  background-image:linear-gradient(135deg,rgba(255,246,220,.6),rgba(255,240,210,0) 45%,rgba(120,60,20,.14));clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}
+.card::after{content:"";position:absolute;right:0;bottom:0;width:26px;height:26px;background:linear-gradient(135deg,#d9c49c 50%,transparent 50%);box-shadow:-2px -2px 4px rgba(0,0,0,.2)}
 .card h2{margin:0 0 6px;font-size:24px;letter-spacing:.1em}
 .card p{font-size:14px;line-height:1.7;margin:6px 0}
 .card .btns{margin-top:12px}
 .stamp{display:inline-block;border:3px solid var(--shu);color:var(--shu);padding:4px 14px;font-size:26px;font-weight:bold;transform:rotate(-8deg);border-radius:6px;margin:6px 0;animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}
 @keyframes stamp{from{transform:rotate(-8deg) scale(2.4);opacity:0}}
-.stagelist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.stg{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid rgba(60,40,20,.3);background:#fffaf0;border-radius:6px;padding:10px;box-shadow:0 2px 0 rgba(60,40,20,.2)}
-.stg .no{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--ai);color:#fff;border-radius:4px;font-size:16px}
-.stg.done .no{background:var(--shu)}
-.stg small{display:block;font-size:11px;opacity:.7}
+.chtabs{display:flex;gap:4px;margin:10px 0 6px}
+.chtab{flex:1;border:1px solid rgba(90,60,30,.35);background:#fbf3e2;border-radius:3px;padding:6px 0;font-size:13px}
+.chtab.on{background:#3a2a1a;color:#f6e7c4}
+.chsub{font-size:12px;opacity:.75;margin-bottom:6px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.stg{aspect-ratio:1;border:none;background:linear-gradient(135deg,#fffaf0,#e7d6b4);border-radius:2px;box-shadow:1px 2px 4px rgba(60,30,10,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:17px;position:relative;clip-path:polygon(0 0,100% 0,100% 80%,80% 100%,0 100%)}
+.stg small{font-size:9px;opacity:.7}
+.stg.done{background:linear-gradient(135deg,#ff9c74,#c23a22);color:#fff}
+.stg.cur{outline:2px solid var(--ai);outline-offset:-3px}
+.stg.lock{opacity:.35}
 .logo{font-size:30px;letter-spacing:.12em;margin:0}
 .logo small{display:block;font-size:13px;letter-spacing:.3em;opacity:.7}
-.howto{text-align:left;font-size:13px;line-height:1.7;background:rgba(255,255,255,.5);border-radius:6px;padding:8px 10px;margin-top:8px}
-.howto b{color:var(--shu)}
+.howto{text-align:left;font-size:13px;line-height:1.7;background:rgba(255,255,255,.45);border-radius:3px;padding:8px 10px;margin-top:8px}
+.howto b{color:#b8341c}
+.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.cast div{font-size:10px;line-height:1.2}
+.cast svg{width:44px;height:44px;display:block;margin:0 auto 2px;filter:drop-shadow(2px 3px 2px rgba(40,18,4,.4))}
 </style>
 </head>
 <body>
+<canvas id="bg"></canvas>
 <div id="app">
   <header>
     <button class="iconbtn" id="menuBtn" title="ステージ選択">☰</button>
@@ -181,23 +217,183 @@ function makeState(stage, N){
 }
 if (typeof module !== 'undefined') module.exports = {DIRS, cloneState, inSheet, foldOptions, canFoldSide, onFoldSide, mirror, flipDir, applyFold, attackCells, resolveAttack, makeState};
 
-const STAGES = [
-  {name: 'はじめての折り', par: 1, hint: '紙の右端を左へ折ると、敵の位置が鏡写しに動く。ナイトは正面1マスを斬る。', units: [
-    {team: 'ally', type: 'knight', x: 1, y: 2, dir: 1}, {team: 'enemy', type: 'foe', x: 5, y: 2}]},
-  {name: '弓は三つ先', par: 2, hint: 'アーチャーは「ちょうど3マス先」だけを射る。まず上下に、次に左右に折ってみよう。', units: [
-    {team: 'ally', type: 'archer', x: 5, y: 1, dir: 3}, {team: 'ally', type: 'knight', x: 1, y: 3, dir: 1},
-    {team: 'enemy', type: 'foe', x: 5, y: 0}, {team: 'enemy', type: 'foe', x: 2, y: 0}]},
-  {name: '金の宝を守れ', par: 2, hint: 'ランサーの槍は最初に当たったものまで一直線。金の宝箱に当たったら失敗だ。折られた側は向きも裏返る。', units: [
-    {team: 'ally', type: 'lancer', x: 3, y: 1, dir: 0}, {team: 'ally', type: 'knight', x: 0, y: 2, dir: 3},
-    {team: 'enemy', type: 'foe', x: 3, y: 3}, {team: 'enemy', type: 'foe', x: 4, y: 3}, {team: 'object', type: 'chest', x: 5, y: 0}]},
-  {name: '村人のそばで', par: 2, hint: 'メイジは周り8マスをすべて焼く。村人を巻きこまないように。', units: [
-    {team: 'ally', type: 'mage', x: 0, y: 2, dir: 0}, {team: 'ally', type: 'archer', x: 3, y: 0, dir: 3},
-    {team: 'enemy', type: 'foe', x: 1, y: 5}, {team: 'enemy', type: 'foe', x: 5, y: 1}, {team: 'enemy', type: 'foe', x: 4, y: 5}, {team: 'object', type: 'villager', x: 0, y: 5}]},
-  {name: '千代紙の陣', par: 3, hint: '四人の力を合わせよう。小さい側しか折れない。重なる折り方はできない。', units: [
-    {team: 'ally', type: 'knight', x: 1, y: 5, dir: 0}, {team: 'ally', type: 'archer', x: 4, y: 2, dir: 3}, {team: 'ally', type: 'lancer', x: 5, y: 1, dir: 2}, {team: 'ally', type: 'mage', x: 5, y: 4, dir: 3},
-    {team: 'enemy', type: 'foe', x: 3, y: 3}, {team: 'enemy', type: 'foe', x: 2, y: 2}, {team: 'enemy', type: 'foe', x: 3, y: 4}, {team: 'enemy', type: 'foe', x: 3, y: 2}, {team: 'object', type: 'chest', x: 0, y: 2}]},
-];
-if (typeof module !== 'undefined') module.exports = STAGES;
+// ===== 立体折り紙のユニット（多面体ポリゴン＋陰影） =====
+const PAL = {
+  ally:   {b: '#2B4C7E', l: '#4f78b4', ll: '#7a9fd2', d: '#1c3459', dd: '#132442'},
+  enemy:  {b: '#2C2C2C', l: '#4b4b4b', ll: '#6a6a6a', d: '#1b1b1b', dd: '#0e0e0e'},
+  object: {b: '#C5A059', l: '#dcbd7a', ll: '#eed8a2', d: '#a3803b', dd: '#7f6129'},
+};
+const FIG = {
+  // 兜（ナイト）
+  knight: p => `
+    <polygon points="40,42 10,12 22,16 46,40" fill="${p.ll}"/><polygon points="40,42 22,16 30,44" fill="${p.l}"/>
+    <polygon points="60,42 90,12 78,16 54,40" fill="${p.l}"/><polygon points="60,42 78,16 70,44" fill="${p.d}"/>
+    <polygon points="50,18 50,60 20,60" fill="${p.l}"/><polygon points="50,18 80,60 50,60" fill="${p.b}"/>
+    <polygon points="50,18 56,30 50,60" fill="${p.d}" opacity=".35"/>
+    <polygon points="12,60 88,60 82,72 18,72" fill="${p.b}"/><polygon points="12,60 50,60 50,72 18,72" fill="${p.l}" opacity=".55"/>
+    <polygon points="18,72 82,72 50,90" fill="${p.d}"/><polygon points="50,72 82,72 50,90" fill="${p.dd}"/>`,
+  // 鶴（アーチャー）
+  archer: p => `
+    <polygon points="50,54 18,14 44,58" fill="${p.ll}"/><polygon points="50,54 30,30 44,58" fill="${p.l}" opacity=".6"/>
+    <polygon points="50,54 66,10 58,58" fill="${p.b}"/><polygon points="50,54 66,10 56,40" fill="${p.d}" opacity=".5"/>
+    <polygon points="28,64 50,52 72,64 50,72" fill="${p.l}"/><polygon points="50,52 72,64 50,72" fill="${p.d}"/>
+    <polygon points="32,64 14,38 19,36 38,62" fill="${p.b}"/><polygon points="14,38 6,44 19,36" fill="${p.dd}"/>
+    <polygon points="68,64 92,44 72,66" fill="${p.b}"/><polygon points="72,64 92,44 76,60" fill="${p.d}"/>
+    <polygon points="40,72 50,72 50,86" fill="${p.dd}" opacity=".7"/>`,
+  // 紙飛行機（ランサー）：機首が向き
+  lancer: p => `
+    <polygon points="50,6 12,84 46,74" fill="${p.ll}"/><polygon points="50,6 46,74 50,92" fill="${p.d}"/>
+    <polygon points="50,6 50,92 54,74" fill="${p.dd}"/><polygon points="50,6 54,74 88,84" fill="${p.b}"/>
+    <polygon points="50,6 30,80 46,74" fill="${p.l}" opacity=".55"/>`,
+  // 紙風船（メイジ）
+  mage: p => `
+    <polygon points="50,14 82,32 50,50" fill="${p.ll}"/><polygon points="82,32 82,70 50,50" fill="${p.b}"/>
+    <polygon points="82,70 50,88 50,50" fill="${p.d}"/><polygon points="50,88 18,70 50,50" fill="${p.dd}"/>
+    <polygon points="18,70 18,32 50,50" fill="${p.b}"/><polygon points="18,32 50,14 50,50" fill="${p.l}"/>
+    <polygon points="50,14 66,23 50,50 34,23" fill="#fff" opacity=".12"/>
+    <polygon points="44,47 50,40 56,47 50,54" fill="#f4ecd8" opacity=".9"/>
+    <circle cx="50" cy="14" r="3.5" fill="${p.dd}"/>`,
+  // 墨の狐（敵）
+  foe: p => `
+    <polygon points="16,34 24,6 42,30" fill="${p.l}"/><polygon points="24,6 42,30 30,30" fill="${p.d}"/>
+    <polygon points="84,34 76,6 58,30" fill="${p.b}"/><polygon points="76,6 58,30 70,30" fill="${p.dd}"/>
+    <polygon points="14,32 50,32 50,88" fill="${p.l}"/><polygon points="86,32 50,32 50,88" fill="${p.b}"/>
+    <polygon points="14,32 50,32 30,52" fill="${p.ll}"/><polygon points="86,32 50,32 70,52" fill="${p.l}"/>
+    <polygon points="40,66 60,66 50,88" fill="${p.dd}"/>
+    <polygon points="28,44 42,48 30,50" fill="#d2452c"/><polygon points="72,44 58,48 70,50" fill="#d2452c"/>`,
+  // 枡（宝箱）
+  chest: p => `
+    <polygon points="50,18 88,36 50,54 12,36" fill="${p.ll}"/><polygon points="50,27 70,36 50,45 30,36" fill="${p.dd}"/>
+    <polygon points="50,27 70,36 50,36 30,36" fill="${p.d}" opacity=".7"/>
+    <polygon points="12,36 50,54 50,86 12,68" fill="${p.l}"/><polygon points="50,54 88,36 88,68 50,86" fill="${p.d}"/>
+    <polygon points="12,36 50,54 50,60 12,42" fill="#fff" opacity=".15"/>`,
+  // やっこさん（村人）
+  villager: p => `
+    <polygon points="50,10 62,22 50,34 38,22" fill="${p.ll}"/><polygon points="50,10 62,22 50,34" fill="${p.l}"/>
+    <polygon points="10,36 50,36 40,54 20,54" fill="${p.l}"/><polygon points="90,36 50,36 60,54 80,54" fill="${p.b}"/>
+    <polygon points="40,36 60,36 50,48" fill="${p.ll}"/>
+    <polygon points="30,54 50,54 50,90 22,90" fill="${p.b}"/><polygon points="50,54 70,54 78,90 50,90" fill="${p.d}"/>
+    <polygon points="44,54 56,54 50,72" fill="${p.dd}" opacity=".6"/>`,
+};
+function unitSVG(u, noMark){
+  const p = PAL[u.team];
+  let fig = FIG[u.type](p);
+  let body;
+  if (u.type === 'lancer') body = `<g transform="rotate(${u.dir * 90} 50 50)">${fig}</g>`;
+  else {
+    // 鶴は左右の向きで反転
+    if (u.type === 'archer' && u.dir === 3) fig = `<g transform="translate(100 0) scale(-1 1)">${fig}</g>`;
+    body = fig;
+  }
+  let mark = '';
+  if (u.team === 'ally' && u.type !== 'lancer' && !noMark){
+    mark = `<g transform="rotate(${u.dir * 90} 50 50)"><polygon points="50,-10 63,4 50,1 37,4" fill="#d2452c" stroke="#fff6e0" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+  }
+  return `<svg viewBox="0 0 100 100"><g stroke="rgba(255,255,255,.18)" stroke-width=".8" stroke-linejoin="round">${body}</g>${mark}</svg>`;
+}
+const UNIT_NAME = {knight: '兜（ナイト）', archer: '鶴（アーチャー）', lancer: '紙飛行機（ランサー）', mage: '紙風船（メイジ）', foe: '墨狐（敵）', chest: '枡（宝）', villager: 'やっこさん（村人）'};
+
+const CHAPTERS = [{"name":"第一章　桜","sub":"折りのはじまり"},{"name":"第二章　蛍","sub":"紙風船の術"},{"name":"第三章　紅葉","sub":"三つ巴の陣"},{"name":"第四章　雪","sub":"七つ目の折り目"},{"name":"第五章　月","sub":"千の折り鶴"}];
+const STAGES = [{"name":"はじめての折り","par":1,"hint":"紙の右端を左へ折ると、敵の位置が鏡写しに動く。ナイトは正面1マスを斬る。","units":[{"team":"ally","type":"knight","x":1,"y":2,"dir":1},{"team":"enemy","type":"foe","x":5,"y":2}],"ch":0,"sol":"v4b"},
+{"name":"弓は三つ先","par":2,"hint":"アーチャーは「ちょうど3マス先」だけを射る。まず上下に、次に左右に折ってみよう。","units":[{"team":"ally","type":"archer","x":5,"y":1,"dir":3},{"team":"ally","type":"knight","x":1,"y":3,"dir":1},{"team":"enemy","type":"foe","x":5,"y":0},{"team":"enemy","type":"foe","x":2,"y":0}],"ch":0,"sol":"h2a v4b"},
+{"name":"金の宝を守れ","par":2,"hint":"ランサーの槍は最初に当たったものまで一直線。金の宝箱に当たったら失敗だ。折られた側は向きも裏返る。","units":[{"team":"ally","type":"lancer","x":3,"y":1,"dir":0},{"team":"ally","type":"knight","x":0,"y":2,"dir":3},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"enemy","type":"foe","x":4,"y":3},{"team":"object","type":"chest","x":5,"y":0}],"ch":0,"sol":"h2a v4b"},
+{"name":"村人のそばで","par":2,"hint":"メイジは周り8マスをすべて焼く。村人を巻きこまないように。","units":[{"team":"ally","type":"mage","x":0,"y":2,"dir":0},{"team":"ally","type":"archer","x":3,"y":0,"dir":3},{"team":"enemy","type":"foe","x":1,"y":5},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"enemy","type":"foe","x":4,"y":5},{"team":"object","type":"villager","x":0,"y":5}],"ch":0,"sol":"h4b v3a"},
+{"name":"千代紙の陣","par":3,"hint":"四人の力を合わせよう。小さい側しか折れない。重なる折り方はできない。","units":[{"team":"ally","type":"knight","x":1,"y":5,"dir":0},{"team":"ally","type":"archer","x":4,"y":2,"dir":3},{"team":"ally","type":"lancer","x":5,"y":1,"dir":2},{"team":"ally","type":"mage","x":5,"y":4,"dir":3},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"enemy","type":"foe","x":2,"y":2},{"team":"enemy","type":"foe","x":3,"y":4},{"team":"enemy","type":"foe","x":3,"y":2},{"team":"object","type":"chest","x":0,"y":2}],"ch":0,"sol":"v5b h4b v4b"},
+{"name":"花冷えの朝","par":1,"size":6,"ch":0,"sol":"h4b","units":[{"team":"ally","type":"mage","x":3,"y":5,"dir":0},{"team":"enemy","type":"foe","x":4,"y":3},{"team":"enemy","type":"foe","x":4,"y":2}]},
+{"name":"桜の小道","par":1,"size":6,"ch":0,"sol":"v2a","units":[{"team":"ally","type":"mage","x":3,"y":1,"dir":0},{"team":"enemy","type":"foe","x":1,"y":1},{"team":"enemy","type":"foe","x":4,"y":1}]},
+{"name":"春霞","par":1,"size":6,"ch":0,"sol":"h2a","units":[{"team":"ally","type":"lancer","x":4,"y":1,"dir":0},{"team":"enemy","type":"foe","x":4,"y":4}]},
+{"name":"花筏","par":1,"size":6,"ch":0,"sol":"v4b","units":[{"team":"ally","type":"archer","x":4,"y":4,"dir":1},{"team":"enemy","type":"foe","x":0,"y":4}]},
+{"name":"朧月","par":1,"size":6,"ch":0,"sol":"v2a","units":[{"team":"ally","type":"lancer","x":2,"y":3,"dir":0},{"team":"enemy","type":"foe","x":1,"y":0}]},
+{"name":"菜の花畑","par":2,"size":6,"ch":0,"sol":"h5b h4b","units":[{"team":"ally","type":"knight","x":0,"y":4,"dir":2},{"team":"ally","type":"knight","x":5,"y":0,"dir":3},{"team":"enemy","type":"foe","x":0,"y":2},{"team":"enemy","type":"foe","x":4,"y":0},{"team":"object","type":"villager","x":0,"y":5}]},
+{"name":"蝶の折り目","par":2,"size":6,"ch":0,"sol":"h3a h5b","units":[{"team":"ally","type":"archer","x":3,"y":1,"dir":3},{"team":"ally","type":"archer","x":2,"y":0,"dir":1},{"team":"enemy","type":"foe","x":5,"y":4},{"team":"enemy","type":"foe","x":0,"y":5},{"team":"object","type":"villager","x":0,"y":2}]},
+{"name":"雛の宴","par":2,"size":6,"ch":0,"sol":"h3a v5b","units":[{"team":"ally","type":"archer","x":5,"y":0,"dir":1},{"team":"ally","type":"archer","x":2,"y":3,"dir":1},{"team":"enemy","type":"foe","x":1,"y":5},{"team":"enemy","type":"foe","x":5,"y":3}]},
+{"name":"若草の丘","par":2,"size":6,"ch":0,"sol":"v2a h4b","units":[{"team":"ally","type":"lancer","x":1,"y":1,"dir":3},{"team":"ally","type":"archer","x":1,"y":2,"dir":3},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"enemy","type":"foe","x":4,"y":1}]},
+{"name":"春雷","par":2,"size":6,"ch":0,"sol":"v2a h1a","units":[{"team":"ally","type":"knight","x":5,"y":2,"dir":3},{"team":"ally","type":"knight","x":0,"y":2,"dir":0},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"enemy","type":"foe","x":4,"y":2}]},
+{"name":"山笑う","par":2,"size":6,"ch":0,"sol":"h1a h2a","units":[{"team":"ally","type":"knight","x":4,"y":2,"dir":3},{"team":"ally","type":"lancer","x":2,"y":2,"dir":3},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"enemy","type":"foe","x":0,"y":2}]},
+{"name":"花吹雪","par":2,"size":6,"ch":0,"sol":"h4b h3b","units":[{"team":"ally","type":"archer","x":2,"y":2,"dir":1},{"team":"ally","type":"archer","x":5,"y":1,"dir":3},{"team":"enemy","type":"foe","x":5,"y":3},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"object","type":"villager","x":2,"y":4}]},
+{"name":"蕨の谷","par":2,"size":6,"ch":0,"sol":"h1a h3a","units":[{"team":"ally","type":"archer","x":4,"y":0,"dir":3},{"team":"ally","type":"archer","x":5,"y":5,"dir":0},{"team":"enemy","type":"foe","x":1,"y":4},{"team":"enemy","type":"foe","x":5,"y":2},{"team":"object","type":"villager","x":1,"y":3}]},
+{"name":"春の宵","par":2,"size":6,"ch":0,"sol":"h1a h2a","units":[{"team":"ally","type":"knight","x":1,"y":3,"dir":1},{"team":"ally","type":"archer","x":1,"y":1,"dir":0},{"team":"enemy","type":"foe","x":1,"y":5},{"team":"enemy","type":"foe","x":2,"y":3},{"team":"object","type":"chest","x":2,"y":0}]},{"par":2,"size":6,"ch":0,"sol":"h2a h3a","units":[{"team":"ally","type":"lancer","x":4,"y":0,"dir":0},{"team":"ally","type":"archer","x":5,"y":1,"dir":3},{"team":"enemy","type":"foe","x":2,"y":3},{"team":"enemy","type":"foe","x":4,"y":5}]},
+{"name":"青梅雨","par":2,"size":6,"ch":1,"sol":"h1a h3a","units":[{"team":"ally","type":"mage","x":5,"y":1,"dir":1},{"team":"ally","type":"archer","x":0,"y":1,"dir":2},{"team":"enemy","type":"foe","x":4,"y":5},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"enemy","type":"foe","x":0,"y":4},{"team":"object","type":"chest","x":5,"y":0}]},
+{"name":"紫陽花の寺","par":2,"size":6,"ch":1,"sol":"h3a v4b","units":[{"team":"ally","type":"mage","x":1,"y":2,"dir":3},{"team":"ally","type":"knight","x":5,"y":5,"dir":1},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"enemy","type":"foe","x":2,"y":3},{"team":"enemy","type":"foe","x":1,"y":0},{"team":"object","type":"chest","x":1,"y":3}]},
+{"name":"蛍火","par":2,"size":6,"ch":1,"sol":"v3a v4a","units":[{"team":"ally","type":"lancer","x":3,"y":2,"dir":3},{"team":"ally","type":"archer","x":1,"y":0,"dir":2},{"team":"enemy","type":"foe","x":5,"y":2},{"team":"enemy","type":"foe","x":1,"y":3},{"team":"object","type":"chest","x":2,"y":2}]},
+{"name":"夕立の辻","par":2,"size":6,"ch":1,"sol":"v4b h5b","units":[{"team":"ally","type":"mage","x":3,"y":4,"dir":3},{"team":"ally","type":"lancer","x":1,"y":5,"dir":3},{"team":"enemy","type":"foe","x":5,"y":3},{"team":"enemy","type":"foe","x":0,"y":4},{"team":"object","type":"chest","x":4,"y":4}]},
+{"name":"風鈴の家","par":2,"size":6,"ch":1,"sol":"h5b v5b","units":[{"team":"ally","type":"mage","x":1,"y":4,"dir":1},{"team":"ally","type":"knight","x":5,"y":1,"dir":1},{"team":"enemy","type":"foe","x":3,"y":1},{"team":"enemy","type":"foe","x":2,"y":3},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"object","type":"villager","x":1,"y":5}]},
+{"name":"金魚すくい","par":2,"size":6,"ch":1,"sol":"h1a v2a","units":[{"team":"ally","type":"mage","x":2,"y":1,"dir":0},{"team":"ally","type":"lancer","x":3,"y":2,"dir":2},{"team":"enemy","type":"foe","x":0,"y":5},{"team":"enemy","type":"foe","x":1,"y":2},{"team":"object","type":"villager","x":2,"y":0}]},
+{"name":"夏祭りの夜","par":2,"size":6,"ch":1,"sol":"v3a v4a","units":[{"team":"ally","type":"mage","x":1,"y":0,"dir":3},{"team":"ally","type":"lancer","x":3,"y":1,"dir":2},{"team":"enemy","type":"foe","x":1,"y":2},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"object","type":"chest","x":0,"y":2}]},
+{"name":"天の川","par":2,"size":6,"ch":1,"sol":"v2a h4b","units":[{"team":"ally","type":"mage","x":4,"y":0,"dir":3},{"team":"ally","type":"knight","x":1,"y":5,"dir":2},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"enemy","type":"foe","x":4,"y":1},{"team":"enemy","type":"foe","x":3,"y":1},{"team":"object","type":"villager","x":2,"y":0}]},
+{"name":"入道雲","par":2,"size":6,"ch":1,"sol":"h1a h2a","units":[{"team":"ally","type":"archer","x":4,"y":0,"dir":2},{"team":"ally","type":"knight","x":2,"y":0,"dir":1},{"team":"enemy","type":"foe","x":4,"y":5},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"object","type":"villager","x":3,"y":5}]},
+{"name":"蝉しぐれ","par":2,"size":6,"ch":1,"sol":"v1a v2a","units":[{"team":"ally","type":"mage","x":3,"y":2,"dir":0},{"team":"ally","type":"archer","x":5,"y":5,"dir":0},{"team":"enemy","type":"foe","x":0,"y":1},{"team":"enemy","type":"foe","x":0,"y":2},{"team":"enemy","type":"foe","x":5,"y":2}]},
+{"name":"水無月の橋","par":2,"size":6,"ch":1,"sol":"v3a v5b","units":[{"team":"ally","type":"lancer","x":5,"y":2,"dir":0},{"team":"ally","type":"archer","x":0,"y":5,"dir":0},{"team":"enemy","type":"foe","x":4,"y":2},{"team":"enemy","type":"foe","x":1,"y":0},{"team":"object","type":"chest","x":3,"y":2}]},
+{"name":"朝顔の垣根","par":2,"size":6,"ch":1,"sol":"v5b v4b","units":[{"team":"ally","type":"mage","x":2,"y":3,"dir":3},{"team":"ally","type":"archer","x":0,"y":5,"dir":1},{"team":"enemy","type":"foe","x":5,"y":2},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"object","type":"villager","x":1,"y":5}]},
+{"name":"花火の音","par":2,"size":6,"ch":1,"sol":"h1a v3a","units":[{"team":"ally","type":"mage","x":3,"y":5,"dir":3},{"team":"ally","type":"lancer","x":5,"y":0,"dir":0},{"team":"enemy","type":"foe","x":0,"y":2},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"enemy","type":"foe","x":1,"y":5}]},
+{"name":"灯籠流し","par":2,"size":6,"ch":1,"sol":"v2a h1a","units":[{"team":"ally","type":"mage","x":3,"y":4,"dir":1},{"team":"ally","type":"knight","x":1,"y":0,"dir":3},{"team":"enemy","type":"foe","x":3,"y":1},{"team":"enemy","type":"foe","x":1,"y":5}]},
+{"name":"夏の月","par":2,"size":6,"ch":1,"sol":"v3a v4a","units":[{"team":"ally","type":"archer","x":4,"y":0,"dir":2},{"team":"ally","type":"lancer","x":2,"y":5,"dir":1},{"team":"enemy","type":"foe","x":0,"y":5},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"object","type":"chest","x":0,"y":3}]},
+{"name":"鵜飼の川","par":2,"size":6,"ch":1,"sol":"v1a h4b","units":[{"team":"ally","type":"mage","x":5,"y":0,"dir":3},{"team":"ally","type":"knight","x":0,"y":2,"dir":3},{"team":"enemy","type":"foe","x":2,"y":5},{"team":"enemy","type":"foe","x":4,"y":1}]},
+{"name":"笹舟","par":2,"size":6,"ch":1,"sol":"v2a v3a","units":[{"team":"ally","type":"mage","x":5,"y":0,"dir":3},{"team":"ally","type":"archer","x":3,"y":3,"dir":0},{"team":"enemy","type":"foe","x":1,"y":0},{"team":"enemy","type":"foe","x":4,"y":1},{"team":"object","type":"chest","x":1,"y":1}]},
+{"name":"夕凪","par":2,"size":6,"ch":1,"sol":"v4b h5b","units":[{"team":"ally","type":"lancer","x":4,"y":4,"dir":1},{"team":"ally","type":"lancer","x":3,"y":2,"dir":0},{"team":"enemy","type":"foe","x":0,"y":4},{"team":"enemy","type":"foe","x":3,"y":1},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"object","type":"villager","x":0,"y":5}]},
+{"name":"打ち水","par":2,"size":6,"ch":1,"sol":"v5b h2a","units":[{"team":"ally","type":"mage","x":5,"y":4,"dir":0},{"team":"ally","type":"archer","x":1,"y":2,"dir":1},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"enemy","type":"foe","x":5,"y":2},{"team":"enemy","type":"foe","x":5,"y":0}]},
+{"name":"向日葵の道","par":2,"size":6,"ch":1,"sol":"h5b h3b","units":[{"team":"ally","type":"knight","x":3,"y":5,"dir":1},{"team":"ally","type":"lancer","x":0,"y":3,"dir":1},{"team":"enemy","type":"foe","x":4,"y":1},{"team":"enemy","type":"foe","x":4,"y":4},{"team":"enemy","type":"foe","x":1,"y":2}]},
+{"name":"秋の初風","par":2,"size":6,"ch":2,"sol":"v2a h4b","units":[{"team":"ally","type":"mage","x":2,"y":1,"dir":2},{"team":"ally","type":"knight","x":2,"y":2,"dir":2},{"team":"ally","type":"archer","x":4,"y":1,"dir":2},{"team":"enemy","type":"foe","x":1,"y":3},{"team":"enemy","type":"foe","x":1,"y":4},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"object","type":"chest","x":1,"y":1}]},
+{"name":"赤とんぼ","par":2,"size":6,"ch":2,"sol":"h3a h4a","units":[{"team":"ally","type":"archer","x":1,"y":5,"dir":3},{"team":"ally","type":"lancer","x":3,"y":3,"dir":1},{"team":"ally","type":"lancer","x":5,"y":4,"dir":3},{"team":"enemy","type":"foe","x":1,"y":3},{"team":"enemy","type":"foe","x":4,"y":1},{"team":"enemy","type":"foe","x":4,"y":3},{"team":"object","type":"villager","x":0,"y":4}]},
+{"name":"月見団子","par":2,"size":6,"ch":2,"sol":"v3a h1a","units":[{"team":"ally","type":"mage","x":4,"y":2,"dir":0},{"team":"ally","type":"knight","x":2,"y":3,"dir":1},{"team":"ally","type":"lancer","x":0,"y":0,"dir":0},{"team":"enemy","type":"foe","x":2,"y":0},{"team":"enemy","type":"foe","x":5,"y":4},{"team":"enemy","type":"foe","x":2,"y":2},{"team":"object","type":"chest","x":0,"y":5}]},
+{"name":"稲穂の海","par":2,"size":6,"ch":2,"sol":"h3a v2a","units":[{"team":"ally","type":"mage","x":1,"y":3,"dir":1},{"team":"ally","type":"lancer","x":2,"y":2,"dir":0},{"team":"enemy","type":"foe","x":1,"y":5},{"team":"enemy","type":"foe","x":2,"y":5},{"team":"enemy","type":"foe","x":0,"y":1},{"team":"object","type":"villager","x":0,"y":5}]},
+{"name":"鈴虫の庭","par":2,"size":6,"ch":2,"sol":"h4b h3b","units":[{"team":"ally","type":"mage","x":0,"y":3,"dir":0},{"team":"ally","type":"mage","x":5,"y":4,"dir":1},{"team":"ally","type":"archer","x":4,"y":1,"dir":2},{"team":"enemy","type":"foe","x":1,"y":1},{"team":"enemy","type":"foe","x":0,"y":2},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"object","type":"chest","x":4,"y":0}]},
+{"name":"錦秋の山","par":2,"size":6,"ch":2,"sol":"v1a h2a","units":[{"team":"ally","type":"archer","x":1,"y":5,"dir":0},{"team":"ally","type":"mage","x":5,"y":3,"dir":2},{"team":"enemy","type":"foe","x":0,"y":1},{"team":"enemy","type":"foe","x":4,"y":2},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"object","type":"villager","x":1,"y":4}]},
+{"name":"落ち葉の舞","par":2,"size":6,"ch":2,"sol":"v4b v3b","units":[{"team":"ally","type":"mage","x":4,"y":1,"dir":1},{"team":"ally","type":"lancer","x":4,"y":2,"dir":1},{"team":"ally","type":"lancer","x":4,"y":4,"dir":0},{"team":"enemy","type":"foe","x":1,"y":0},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"enemy","type":"foe","x":2,"y":3},{"team":"object","type":"chest","x":0,"y":0}]},
+{"name":"秋時雨","par":2,"size":6,"ch":2,"sol":"v1a v2a","units":[{"team":"ally","type":"mage","x":5,"y":2,"dir":3},{"team":"ally","type":"lancer","x":4,"y":4,"dir":0},{"team":"ally","type":"mage","x":3,"y":3,"dir":2},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"enemy","type":"foe","x":5,"y":3},{"team":"object","type":"chest","x":0,"y":1}]},
+{"name":"柿の里","par":3,"size":6,"ch":2,"sol":"h2a v5b v3b","units":[{"team":"ally","type":"mage","x":2,"y":2,"dir":1},{"team":"ally","type":"archer","x":5,"y":4,"dir":1},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"enemy","type":"foe","x":3,"y":1},{"team":"enemy","type":"foe","x":1,"y":4},{"team":"object","type":"villager","x":2,"y":1}]},
+{"name":"菊の宴","par":3,"size":6,"ch":2,"sol":"h5b h4b h2a","units":[{"team":"ally","type":"lancer","x":1,"y":5,"dir":3},{"team":"ally","type":"mage","x":3,"y":3,"dir":1},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"enemy","type":"foe","x":3,"y":1},{"team":"object","type":"chest","x":0,"y":2}]},
+{"name":"野分の夜","par":3,"size":6,"ch":2,"sol":"v4b v1a v3b","units":[{"team":"ally","type":"lancer","x":1,"y":5,"dir":2},{"team":"ally","type":"lancer","x":0,"y":5,"dir":1},{"team":"ally","type":"mage","x":0,"y":0,"dir":2},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"enemy","type":"foe","x":4,"y":0},{"team":"enemy","type":"foe","x":2,"y":5},{"team":"object","type":"chest","x":3,"y":5}]},
+{"name":"紅葉狩り","par":3,"size":6,"ch":2,"sol":"h1a h3a v4b","units":[{"team":"ally","type":"lancer","x":5,"y":4,"dir":0},{"team":"ally","type":"mage","x":1,"y":3,"dir":0},{"team":"ally","type":"mage","x":5,"y":0,"dir":1},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"enemy","type":"foe","x":2,"y":5},{"team":"enemy","type":"foe","x":2,"y":4},{"team":"object","type":"chest","x":0,"y":5}]},
+{"name":"銀杏並木","par":3,"size":6,"ch":2,"sol":"v1a h1a h3a","units":[{"team":"ally","type":"mage","x":0,"y":0,"dir":2},{"team":"ally","type":"mage","x":3,"y":2,"dir":3},{"team":"enemy","type":"foe","x":1,"y":3},{"team":"enemy","type":"foe","x":4,"y":4},{"team":"enemy","type":"foe","x":2,"y":0},{"team":"object","type":"chest","x":1,"y":4}]},
+{"name":"霧の峠","par":3,"size":6,"ch":2,"sol":"h1a h4b h3b","units":[{"team":"ally","type":"archer","x":5,"y":1,"dir":2},{"team":"ally","type":"archer","x":0,"y":4,"dir":1},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"enemy","type":"foe","x":3,"y":2},{"team":"enemy","type":"foe","x":5,"y":4},{"team":"object","type":"chest","x":4,"y":4}]},
+{"name":"十三夜","par":3,"size":6,"ch":2,"sol":"v2a h2a v5b","units":[{"team":"ally","type":"lancer","x":5,"y":1,"dir":1},{"team":"ally","type":"archer","x":4,"y":2,"dir":3},{"team":"ally","type":"lancer","x":2,"y":0,"dir":1},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":0,"y":1},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"object","type":"chest","x":1,"y":1}]},
+{"name":"案山子の田","par":3,"size":6,"ch":2,"sol":"v2a h5b v3a","units":[{"team":"ally","type":"mage","x":2,"y":0,"dir":0},{"team":"ally","type":"lancer","x":1,"y":5,"dir":2},{"team":"enemy","type":"foe","x":3,"y":2},{"team":"enemy","type":"foe","x":4,"y":1},{"team":"enemy","type":"foe","x":2,"y":2},{"team":"object","type":"chest","x":4,"y":2}]},
+{"name":"渡り鳥","par":3,"size":6,"ch":2,"sol":"v4b h2a v1a","units":[{"team":"ally","type":"knight","x":2,"y":0,"dir":2},{"team":"ally","type":"knight","x":5,"y":2,"dir":1},{"team":"enemy","type":"foe","x":0,"y":1},{"team":"enemy","type":"foe","x":1,"y":1},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"object","type":"villager","x":3,"y":1}]},
+{"name":"木枯らし前夜","par":3,"size":6,"ch":2,"sol":"h2a h3a h4a","units":[{"team":"ally","type":"lancer","x":3,"y":3,"dir":0},{"team":"ally","type":"knight","x":3,"y":2,"dir":3},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"enemy","type":"foe","x":2,"y":0},{"team":"enemy","type":"foe","x":3,"y":5},{"team":"object","type":"chest","x":2,"y":5}]},
+{"name":"秋の暮","par":3,"size":6,"ch":2,"sol":"v2a h3a v3a","units":[{"team":"ally","type":"lancer","x":3,"y":2,"dir":2},{"team":"ally","type":"knight","x":0,"y":1,"dir":2},{"team":"enemy","type":"foe","x":1,"y":2},{"team":"enemy","type":"foe","x":0,"y":5},{"team":"enemy","type":"foe","x":0,"y":2},{"team":"object","type":"villager","x":1,"y":5}]},
+{"name":"山粧う","par":3,"size":6,"ch":2,"sol":"v4b h4b h3b","units":[{"team":"ally","type":"lancer","x":4,"y":4,"dir":0},{"team":"ally","type":"lancer","x":1,"y":3,"dir":2},{"team":"enemy","type":"foe","x":1,"y":0},{"team":"enemy","type":"foe","x":3,"y":1},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"object","type":"chest","x":3,"y":2}]},
+{"name":"初霜","par":3,"size":6,"ch":3,"sol":"v5b v4b h1a","units":[{"team":"ally","type":"mage","x":5,"y":5,"dir":2},{"team":"ally","type":"archer","x":4,"y":1,"dir":0},{"team":"ally","type":"mage","x":2,"y":2,"dir":1},{"team":"enemy","type":"foe","x":1,"y":0},{"team":"enemy","type":"foe","x":5,"y":2},{"team":"enemy","type":"foe","x":2,"y":4},{"team":"object","type":"villager","x":4,"y":5},{"team":"object","type":"chest","x":1,"y":4}]},
+{"name":"雪の足跡","par":3,"size":6,"ch":3,"sol":"v3a h2a h3a","units":[{"team":"ally","type":"mage","x":5,"y":2,"dir":0},{"team":"ally","type":"mage","x":2,"y":1,"dir":0},{"team":"ally","type":"lancer","x":3,"y":5,"dir":3},{"team":"enemy","type":"foe","x":5,"y":0},{"team":"enemy","type":"foe","x":5,"y":3},{"team":"enemy","type":"foe","x":1,"y":2},{"team":"enemy","type":"foe","x":3,"y":4},{"team":"object","type":"villager","x":1,"y":5}]},
+{"name":"冬籠り","par":3,"size":7,"ch":3,"sol":"v4b h1a v2a","units":[{"team":"ally","type":"mage","x":3,"y":3,"dir":2},{"team":"ally","type":"archer","x":5,"y":3,"dir":2},{"team":"ally","type":"knight","x":3,"y":2,"dir":0},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"enemy","type":"foe","x":6,"y":6},{"team":"object","type":"villager","x":4,"y":3}]},
+{"name":"氷柱の洞","par":3,"size":6,"ch":3,"sol":"v3a h5b h4b","units":[{"team":"ally","type":"knight","x":0,"y":5,"dir":2},{"team":"ally","type":"mage","x":3,"y":2,"dir":1},{"team":"ally","type":"lancer","x":1,"y":2,"dir":1},{"team":"enemy","type":"foe","x":1,"y":1},{"team":"enemy","type":"foe","x":5,"y":3},{"team":"enemy","type":"foe","x":4,"y":4},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"object","type":"chest","x":5,"y":2}]},
+{"name":"雪見障子","par":3,"size":6,"ch":3,"sol":"v2a h5b h2a","units":[{"team":"ally","type":"lancer","x":2,"y":4,"dir":1},{"team":"ally","type":"lancer","x":2,"y":5,"dir":0},{"team":"ally","type":"lancer","x":4,"y":0,"dir":3},{"team":"enemy","type":"foe","x":0,"y":4},{"team":"enemy","type":"foe","x":2,"y":3},{"team":"enemy","type":"foe","x":0,"y":5},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"object","type":"chest","x":2,"y":2}]},
+{"name":"寒椿","par":3,"size":6,"ch":3,"sol":"h1a v4b v3b","units":[{"team":"ally","type":"knight","x":3,"y":0,"dir":1},{"team":"ally","type":"knight","x":5,"y":4,"dir":2},{"team":"ally","type":"archer","x":5,"y":0,"dir":0},{"team":"enemy","type":"foe","x":2,"y":5},{"team":"enemy","type":"foe","x":4,"y":0},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"enemy","type":"foe","x":1,"y":0},{"team":"object","type":"villager","x":5,"y":3},{"team":"object","type":"chest","x":0,"y":0}]},
+{"name":"凍て月","par":3,"size":6,"ch":3,"sol":"v1a v2a v4a","units":[{"team":"ally","type":"lancer","x":0,"y":4,"dir":3},{"team":"ally","type":"knight","x":1,"y":0,"dir":2},{"team":"ally","type":"mage","x":2,"y":2,"dir":1},{"team":"enemy","type":"foe","x":3,"y":4},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"enemy","type":"foe","x":4,"y":1},{"team":"object","type":"villager","x":4,"y":4},{"team":"object","type":"chest","x":1,"y":4}]},
+{"name":"雪明かり","par":3,"size":6,"ch":3,"sol":"v1a v2a h3a","units":[{"team":"ally","type":"mage","x":0,"y":1,"dir":3},{"team":"ally","type":"archer","x":1,"y":1,"dir":3},{"team":"ally","type":"lancer","x":5,"y":0,"dir":1},{"team":"enemy","type":"foe","x":3,"y":4},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"enemy","type":"foe","x":5,"y":4},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"object","type":"villager","x":5,"y":3}]},
+{"name":"炭火の宿","par":3,"size":7,"ch":3,"sol":"v2a v5b v4b","units":[{"team":"ally","type":"knight","x":3,"y":3,"dir":2},{"team":"ally","type":"archer","x":4,"y":0,"dir":3},{"team":"ally","type":"knight","x":4,"y":1,"dir":1},{"team":"enemy","type":"foe","x":5,"y":4},{"team":"enemy","type":"foe","x":3,"y":4},{"team":"enemy","type":"foe","x":6,"y":4},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"object","type":"villager","x":1,"y":0},{"team":"object","type":"villager","x":2,"y":5}]},
+{"name":"吹雪の関","par":3,"size":6,"ch":3,"sol":"v1a h4b h3b","units":[{"team":"ally","type":"mage","x":4,"y":3,"dir":1},{"team":"ally","type":"lancer","x":0,"y":3,"dir":1},{"team":"ally","type":"lancer","x":4,"y":4,"dir":3},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"enemy","type":"foe","x":4,"y":1},{"team":"enemy","type":"foe","x":0,"y":4},{"team":"enemy","type":"foe","x":4,"y":5},{"team":"object","type":"chest","x":5,"y":0},{"team":"object","type":"chest","x":0,"y":1}]},
+{"name":"霧氷の森","par":3,"size":6,"ch":3,"sol":"h2a h5b v4b","units":[{"team":"ally","type":"archer","x":5,"y":5,"dir":3},{"team":"ally","type":"lancer","x":4,"y":0,"dir":1},{"team":"ally","type":"lancer","x":0,"y":4,"dir":3},{"team":"enemy","type":"foe","x":2,"y":4},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":2,"y":5},{"team":"object","type":"chest","x":5,"y":4},{"team":"object","type":"villager","x":1,"y":1}]},
+{"name":"雪うさぎ","par":3,"size":6,"ch":3,"sol":"v3a h5b h4b","units":[{"team":"ally","type":"mage","x":5,"y":4,"dir":3},{"team":"ally","type":"knight","x":2,"y":2,"dir":2},{"team":"ally","type":"mage","x":5,"y":0,"dir":0},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"enemy","type":"foe","x":0,"y":5},{"team":"enemy","type":"foe","x":3,"y":5},{"team":"object","type":"chest","x":3,"y":0}]},
+{"name":"冬銀河","par":3,"size":7,"ch":3,"sol":"h1a v2a v6b","units":[{"team":"ally","type":"knight","x":0,"y":6,"dir":3},{"team":"ally","type":"knight","x":5,"y":5,"dir":1},{"team":"ally","type":"lancer","x":0,"y":0,"dir":0},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"enemy","type":"foe","x":4,"y":6},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"enemy","type":"foe","x":3,"y":6},{"team":"object","type":"chest","x":4,"y":5},{"team":"object","type":"chest","x":1,"y":1}]},
+{"name":"寒の入り","par":3,"size":6,"ch":3,"sol":"h2a h3a v2a","units":[{"team":"ally","type":"knight","x":4,"y":2,"dir":2},{"team":"ally","type":"knight","x":0,"y":2,"dir":0},{"team":"ally","type":"knight","x":3,"y":4,"dir":3},{"team":"enemy","type":"foe","x":1,"y":4},{"team":"enemy","type":"foe","x":2,"y":4},{"team":"enemy","type":"foe","x":0,"y":4},{"team":"enemy","type":"foe","x":4,"y":3},{"team":"object","type":"villager","x":1,"y":1},{"team":"object","type":"chest","x":5,"y":3}]},
+{"name":"大雪原","par":3,"size":6,"ch":3,"sol":"v5b h4b h2a","units":[{"team":"ally","type":"knight","x":3,"y":5,"dir":3},{"team":"ally","type":"knight","x":4,"y":3,"dir":2},{"team":"ally","type":"knight","x":0,"y":1,"dir":1},{"team":"enemy","type":"foe","x":2,"y":2},{"team":"enemy","type":"foe","x":5,"y":4},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"object","type":"chest","x":3,"y":1}]},
+{"name":"氷の湖","par":3,"size":7,"ch":3,"sol":"v2a h1a v5b","units":[{"team":"ally","type":"lancer","x":4,"y":6,"dir":3},{"team":"ally","type":"lancer","x":1,"y":5,"dir":0},{"team":"ally","type":"archer","x":0,"y":0,"dir":3},{"team":"enemy","type":"foe","x":6,"y":6},{"team":"enemy","type":"foe","x":1,"y":0},{"team":"enemy","type":"foe","x":6,"y":1},{"team":"object","type":"chest","x":6,"y":2},{"team":"object","type":"villager","x":6,"y":5}]},
+{"name":"雪折れ竹","par":3,"size":6,"ch":3,"sol":"h5b v2a h4b","units":[{"team":"ally","type":"knight","x":1,"y":2,"dir":3},{"team":"ally","type":"archer","x":0,"y":3,"dir":1},{"team":"ally","type":"lancer","x":5,"y":3,"dir":3},{"team":"enemy","type":"foe","x":4,"y":5},{"team":"enemy","type":"foe","x":3,"y":2},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"object","type":"villager","x":4,"y":2},{"team":"object","type":"villager","x":2,"y":4}]},
+{"name":"鬼火の谷","par":3,"size":6,"ch":3,"sol":"h1a v2a h5b","units":[{"team":"ally","type":"knight","x":2,"y":4,"dir":2},{"team":"ally","type":"mage","x":3,"y":3,"dir":0},{"team":"ally","type":"archer","x":0,"y":5,"dir":2},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":0,"y":4},{"team":"enemy","type":"foe","x":3,"y":4},{"team":"object","type":"chest","x":2,"y":0}]},
+{"name":"除夜の鐘","par":3,"size":7,"ch":3,"sol":"v2a v3a h2a","units":[{"team":"ally","type":"archer","x":1,"y":1,"dir":2},{"team":"ally","type":"knight","x":3,"y":1,"dir":2},{"team":"ally","type":"mage","x":1,"y":4,"dir":3},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":0,"y":2},{"team":"enemy","type":"foe","x":4,"y":4},{"team":"object","type":"chest","x":4,"y":2}]},
+{"name":"冬の三日月","par":3,"size":7,"ch":3,"sol":"v5b v4b h2a","units":[{"team":"ally","type":"lancer","x":5,"y":6,"dir":1},{"team":"ally","type":"mage","x":0,"y":6,"dir":3},{"team":"ally","type":"knight","x":4,"y":3,"dir":0},{"team":"enemy","type":"foe","x":6,"y":1},{"team":"enemy","type":"foe","x":3,"y":2},{"team":"enemy","type":"foe","x":3,"y":6},{"team":"enemy","type":"foe","x":5,"y":2},{"team":"object","type":"villager","x":4,"y":5}]},
+{"name":"初日の出","par":3,"size":7,"ch":4,"sol":"h5b v4b v2a","units":[{"team":"ally","type":"mage","x":3,"y":5,"dir":1},{"team":"ally","type":"mage","x":2,"y":2,"dir":1},{"team":"ally","type":"archer","x":6,"y":3,"dir":2},{"team":"enemy","type":"foe","x":6,"y":1},{"team":"enemy","type":"foe","x":2,"y":6},{"team":"enemy","type":"foe","x":0,"y":2},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"enemy","type":"foe","x":6,"y":4},{"team":"object","type":"chest","x":3,"y":4}]},
+{"name":"月下の城","par":3,"size":6,"ch":4,"sol":"v5b h3a h4a","units":[{"team":"ally","type":"lancer","x":5,"y":3,"dir":0},{"team":"ally","type":"knight","x":1,"y":2,"dir":1},{"team":"ally","type":"archer","x":2,"y":0,"dir":0},{"team":"enemy","type":"foe","x":4,"y":2},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"enemy","type":"foe","x":2,"y":2},{"team":"enemy","type":"foe","x":5,"y":0},{"team":"object","type":"chest","x":5,"y":1}]},
+{"name":"影の面","par":3,"size":6,"ch":4,"sol":"v1a v3a h2a","units":[{"team":"ally","type":"archer","x":4,"y":5,"dir":2},{"team":"ally","type":"knight","x":2,"y":3,"dir":2},{"team":"ally","type":"knight","x":5,"y":3,"dir":3},{"team":"enemy","type":"foe","x":3,"y":4},{"team":"enemy","type":"foe","x":4,"y":3},{"team":"enemy","type":"foe","x":4,"y":0},{"team":"enemy","type":"foe","x":1,"y":3},{"team":"enemy","type":"foe","x":2,"y":4},{"team":"object","type":"chest","x":4,"y":1}]},
+{"name":"三味線の調べ","par":3,"size":6,"ch":4,"sol":"v4b h1a v1a","units":[{"team":"ally","type":"lancer","x":0,"y":4,"dir":2},{"team":"ally","type":"archer","x":4,"y":0,"dir":1},{"team":"ally","type":"knight","x":1,"y":3,"dir":0},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":1,"y":5},{"team":"enemy","type":"foe","x":1,"y":2},{"team":"enemy","type":"foe","x":0,"y":5},{"team":"enemy","type":"foe","x":0,"y":1},{"team":"object","type":"chest","x":1,"y":4},{"team":"object","type":"chest","x":1,"y":0}]},
+{"name":"朧の門","par":3,"size":6,"ch":4,"sol":"v4b h5b h2a","units":[{"team":"ally","type":"archer","x":4,"y":5,"dir":0},{"team":"ally","type":"mage","x":3,"y":3,"dir":3},{"team":"ally","type":"lancer","x":0,"y":5,"dir":0},{"team":"enemy","type":"foe","x":5,"y":3},{"team":"enemy","type":"foe","x":2,"y":0},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"enemy","type":"foe","x":3,"y":4},{"team":"object","type":"villager","x":0,"y":0}]},
+{"name":"羅生の橋","par":3,"size":6,"ch":4,"sol":"v5b h5b v4b","units":[{"team":"ally","type":"knight","x":0,"y":0,"dir":0},{"team":"ally","type":"archer","x":5,"y":3,"dir":0},{"team":"ally","type":"lancer","x":1,"y":5,"dir":2},{"team":"enemy","type":"foe","x":4,"y":0},{"team":"enemy","type":"foe","x":1,"y":3},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"enemy","type":"foe","x":1,"y":2},{"team":"object","type":"villager","x":1,"y":1}]},
+{"name":"鬼の棲む森","par":3,"size":7,"ch":4,"sol":"v3a h6b v4a","units":[{"team":"ally","type":"knight","x":6,"y":5,"dir":2},{"team":"ally","type":"mage","x":1,"y":0,"dir":1},{"team":"ally","type":"archer","x":2,"y":6,"dir":2},{"team":"enemy","type":"foe","x":3,"y":2},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"enemy","type":"foe","x":1,"y":1},{"team":"enemy","type":"foe","x":1,"y":2},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"object","type":"villager","x":0,"y":2}]},
+{"name":"星降る塔","par":3,"size":7,"ch":4,"sol":"h3a v1a v2a","units":[{"team":"ally","type":"mage","x":0,"y":5,"dir":3},{"team":"ally","type":"knight","x":5,"y":5,"dir":3},{"team":"ally","type":"mage","x":6,"y":0,"dir":3},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"enemy","type":"foe","x":2,"y":5},{"team":"enemy","type":"foe","x":1,"y":6},{"team":"enemy","type":"foe","x":1,"y":0},{"team":"enemy","type":"foe","x":4,"y":5},{"team":"object","type":"villager","x":0,"y":0}]},
+{"name":"月読の祠","par":3,"size":7,"ch":4,"sol":"v4b v3b h5b","units":[{"team":"ally","type":"archer","x":2,"y":3,"dir":2},{"team":"ally","type":"mage","x":0,"y":0,"dir":2},{"team":"ally","type":"mage","x":4,"y":3,"dir":0},{"team":"enemy","type":"foe","x":2,"y":4},{"team":"enemy","type":"foe","x":6,"y":0},{"team":"enemy","type":"foe","x":5,"y":2},{"team":"enemy","type":"foe","x":6,"y":6},{"team":"enemy","type":"foe","x":2,"y":5},{"team":"object","type":"villager","x":0,"y":6}]},
+{"name":"百鬼の行列","par":3,"size":7,"ch":4,"sol":"h4b h3b h2b","units":[{"team":"ally","type":"lancer","x":4,"y":4,"dir":1},{"team":"ally","type":"knight","x":1,"y":6,"dir":3},{"team":"ally","type":"archer","x":2,"y":6,"dir":3},{"team":"enemy","type":"foe","x":0,"y":2},{"team":"enemy","type":"foe","x":0,"y":6},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"enemy","type":"foe","x":6,"y":2},{"team":"object","type":"villager","x":6,"y":6}]},
+{"name":"紙の嵐","par":4,"size":6,"ch":4,"sol":"v2a h1a v3a v4a","units":[{"team":"ally","type":"knight","x":3,"y":1,"dir":0},{"team":"ally","type":"mage","x":4,"y":5,"dir":1},{"team":"ally","type":"knight","x":2,"y":2,"dir":2},{"team":"enemy","type":"foe","x":0,"y":4},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":4,"y":3},{"team":"enemy","type":"foe","x":3,"y":3},{"team":"enemy","type":"foe","x":1,"y":5},{"team":"object","type":"chest","x":5,"y":3},{"team":"object","type":"chest","x":1,"y":0}]},
+{"name":"風神の峰","par":4,"size":6,"ch":4,"sol":"v2a h2a v3a v4a","units":[{"team":"ally","type":"knight","x":4,"y":2,"dir":3},{"team":"ally","type":"knight","x":1,"y":2,"dir":1},{"team":"ally","type":"mage","x":1,"y":5,"dir":3},{"team":"ally","type":"mage","x":0,"y":4,"dir":2},{"team":"enemy","type":"foe","x":5,"y":4},{"team":"enemy","type":"foe","x":0,"y":1},{"team":"enemy","type":"foe","x":4,"y":1},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":2,"y":3},{"team":"object","type":"villager","x":5,"y":1}]},
+{"name":"雷神の谷","par":4,"size":6,"ch":4,"sol":"v1a h2a h3a h5b","units":[{"team":"ally","type":"mage","x":1,"y":2,"dir":1},{"team":"ally","type":"archer","x":3,"y":1,"dir":0},{"team":"ally","type":"knight","x":5,"y":1,"dir":2},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"enemy","type":"foe","x":5,"y":4},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"enemy","type":"foe","x":3,"y":5},{"team":"enemy","type":"foe","x":5,"y":2},{"team":"object","type":"villager","x":3,"y":4},{"team":"object","type":"chest","x":0,"y":2}]},
+{"name":"墨の海","par":4,"size":6,"ch":4,"sol":"v1a v3a v4a v5a","units":[{"team":"ally","type":"archer","x":4,"y":1,"dir":3},{"team":"ally","type":"knight","x":5,"y":2,"dir":0},{"team":"ally","type":"archer","x":5,"y":0,"dir":0},{"team":"ally","type":"archer","x":1,"y":3,"dir":0},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"enemy","type":"foe","x":4,"y":0},{"team":"enemy","type":"foe","x":1,"y":1},{"team":"enemy","type":"foe","x":3,"y":1},{"team":"object","type":"chest","x":1,"y":5},{"team":"object","type":"chest","x":3,"y":4}]},
+{"name":"黄金の羽","par":4,"size":7,"ch":4,"sol":"h1a h2a v6b h6b","units":[{"team":"ally","type":"lancer","x":4,"y":6,"dir":1},{"team":"ally","type":"knight","x":0,"y":1,"dir":0},{"team":"ally","type":"lancer","x":1,"y":6,"dir":1},{"team":"ally","type":"lancer","x":6,"y":2,"dir":1},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"enemy","type":"foe","x":2,"y":0},{"team":"enemy","type":"foe","x":4,"y":5},{"team":"enemy","type":"foe","x":2,"y":6},{"team":"enemy","type":"foe","x":6,"y":5},{"team":"object","type":"villager","x":0,"y":5},{"team":"object","type":"chest","x":1,"y":2}]},
+{"name":"千羽の空","par":4,"size":6,"ch":4,"sol":"h1a v4b v1a v3b","units":[{"team":"ally","type":"archer","x":4,"y":4,"dir":0},{"team":"ally","type":"lancer","x":1,"y":4,"dir":0},{"team":"ally","type":"archer","x":0,"y":2,"dir":3},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"enemy","type":"foe","x":3,"y":0},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":4,"y":0},{"team":"object","type":"villager","x":4,"y":2},{"team":"object","type":"chest","x":5,"y":4}]},
+{"name":"最後の結び目","par":4,"size":7,"ch":4,"sol":"h1a v6b h4a h5a","units":[{"team":"ally","type":"knight","x":0,"y":5,"dir":1},{"team":"ally","type":"lancer","x":6,"y":0,"dir":3},{"team":"ally","type":"lancer","x":2,"y":2,"dir":1},{"team":"enemy","type":"foe","x":1,"y":3},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"enemy","type":"foe","x":4,"y":5},{"team":"enemy","type":"foe","x":5,"y":2},{"team":"enemy","type":"foe","x":5,"y":5},{"team":"object","type":"chest","x":3,"y":0},{"team":"object","type":"chest","x":2,"y":6}]},
+{"name":"月の折り紙","par":4,"size":7,"ch":4,"sol":"h6b h5b h1a h2a","units":[{"team":"ally","type":"lancer","x":6,"y":5,"dir":0},{"team":"ally","type":"mage","x":1,"y":3,"dir":1},{"team":"ally","type":"mage","x":5,"y":4,"dir":0},{"team":"enemy","type":"foe","x":0,"y":5},{"team":"enemy","type":"foe","x":6,"y":2},{"team":"enemy","type":"foe","x":0,"y":0},{"team":"enemy","type":"foe","x":1,"y":6},{"team":"object","type":"villager","x":6,"y":0}]},
+{"name":"影なき夜","par":4,"size":7,"ch":4,"sol":"h2a h3a v5b v3b","units":[{"team":"ally","type":"mage","x":4,"y":6,"dir":2},{"team":"ally","type":"knight","x":4,"y":0,"dir":1},{"team":"ally","type":"lancer","x":2,"y":3,"dir":0},{"team":"ally","type":"mage","x":2,"y":4,"dir":0},{"team":"enemy","type":"foe","x":5,"y":1},{"team":"enemy","type":"foe","x":0,"y":6},{"team":"enemy","type":"foe","x":0,"y":3},{"team":"enemy","type":"foe","x":6,"y":4},{"team":"enemy","type":"foe","x":6,"y":5},{"team":"object","type":"villager","x":0,"y":4}]},
+{"name":"千の折り鶴","par":4,"size":7,"ch":4,"sol":"v3a h2a v4a h4a","units":[{"team":"ally","type":"lancer","x":2,"y":4,"dir":0},{"team":"ally","type":"archer","x":1,"y":0,"dir":3},{"team":"ally","type":"knight","x":4,"y":1,"dir":2},{"team":"ally","type":"mage","x":5,"y":3,"dir":1},{"team":"enemy","type":"foe","x":2,"y":6},{"team":"enemy","type":"foe","x":3,"y":4},{"team":"enemy","type":"foe","x":2,"y":1},{"team":"enemy","type":"foe","x":6,"y":3},{"team":"enemy","type":"foe","x":2,"y":2},{"team":"object","type":"chest","x":5,"y":6}]}];
+if (typeof module !== "undefined") module.exports = {STAGES, CHAPTERS};
 
 // ===== 設定 =====
 const BOARD_N = 6;          // 盤面の大きさ（9 にすると 9×9。ステージ側で size を指定することもできる）
@@ -207,37 +403,11 @@ const SAVE_KEY = 'fold-tactics-v1';
 // ===== 状態 =====
 const $ = s => document.querySelector(s);
 const desk = $('#desk'), paperEl = $('#paper'), fx = $('#fx');
-let stageIdx = 0, N = BOARD_N, S = null, history = [], sel = null, busy = false, cell = 56, OX = 0, OY = 0;
+let born = false, stageIdx = 0, N = BOARD_N, S = null, history = [], sel = null, busy = false, cell = 56, OX = 0, OY = 0;
 const save = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {cleared: {}, muted: false}; } catch (e) { return {cleared: {}, muted: false}; } })();
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
 const el = (tag, cls, style) => { const e = document.createElement(tag); if (cls) e.className = cls; if (style) Object.assign(e.style, style); return e; };
 const alive = () => S.units.filter(u => !u.dead);
-
-// ===== ユニットの絵（色画用紙の切り絵風SVG） =====
-const COLORS = {ally: '#2B4C7E', enemy: '#2C2C2C', object: '#C5A059'};
-function unitSVG(u, opts = {}){
-  const c = COLORS[u.team], lite = u.team === 'ally' ? '#3d64a0' : u.team === 'enemy' ? '#454545' : '#d8b876';
-  const W = '#f4ecd8';
-  let body = '';
-  // 紙の台座（少しいびつな形）
-  const base = `<path d="M12 18 Q10 8 22 9 L78 8 Q91 9 90 22 L91 78 Q90 91 78 90 L22 91 Q9 90 10 78 Z" fill="${c}"/><path d="M16 20 Q15 13 23 13 L76 12 Q85 13 85 22 L86 32 Q50 26 15 34 Z" fill="${lite}" opacity=".7"/>`;
-  const sym = {
-    knight: `<path d="M50 20 L56 26 L56 62 L44 62 L44 26 Z" fill="${W}"/><rect x="34" y="62" width="32" height="6" rx="2" fill="${W}"/><rect x="46" y="68" width="8" height="12" fill="${W}"/>`,
-    archer: `<path d="M34 18 Q70 50 34 82" fill="none" stroke="${W}" stroke-width="6" stroke-linecap="round"/><line x1="34" y1="20" x2="34" y2="80" stroke="${W}" stroke-width="2"/><line x1="30" y1="50" x2="74" y2="50" stroke="${W}" stroke-width="4"/><path d="M74 50 L64 44 L64 56 Z" fill="${W}"/>`,
-    lancer: `<line x1="50" y1="30" x2="50" y2="84" stroke="${W}" stroke-width="6" stroke-linecap="round"/><path d="M50 12 L60 32 L50 38 L40 32 Z" fill="${W}"/><rect x="40" y="40" width="20" height="4" fill="${W}"/>`,
-    mage: `<path d="M50 14 L68 58 L32 58 Z" fill="${W}"/><rect x="26" y="58" width="48" height="7" rx="3" fill="${W}"/><circle cx="50" cy="76" r="7" fill="${W}"/><path d="M50 30 l3 6 6 1 -5 4 2 6 -6-3 -6 3 2-6 -5-4 6-1z" fill="${c}"/>`,
-    foe: `<path d="M30 34 L24 14 L40 28 Q50 24 60 28 L76 14 L70 34 Q80 50 70 70 Q50 86 30 70 Q20 50 30 34 Z" fill="${W}" opacity=".93"/><path d="M36 46 L46 50 L36 54 Z M64 46 L54 50 L64 54 Z" fill="${c}"/><path d="M38 64 L44 60 L50 64 L56 60 L62 64" fill="none" stroke="${c}" stroke-width="3"/>`,
-    chest: `<rect x="22" y="38" width="56" height="38" rx="3" fill="${W}"/><path d="M22 38 Q50 18 78 38 Z" fill="${W}"/><rect x="22" y="46" width="56" height="4" fill="${c}"/><rect x="45" y="44" width="10" height="12" rx="2" fill="${c}"/>`,
-    villager: `<circle cx="50" cy="32" r="11" fill="${W}"/><path d="M30 80 Q30 50 50 48 Q70 50 70 80 Z" fill="${W}"/><path d="M34 24 Q50 8 66 24 Z" fill="${W}"/>`,
-  }[u.type] || '';
-  body = base + sym;
-  // 向きの印（味方は三角）
-  let mark = '';
-  if (u.team === 'ally'){
-    mark = `<g transform="rotate(${u.dir * 90} 50 50)"><path d="M50 -6 L62 10 L38 10 Z" fill="${c}" stroke="${W}" stroke-width="3" stroke-linejoin="round"/></g>`;
-  }
-  return `<svg viewBox="0 0 100 100">${body}${mark}</svg>`;
-}
 
 // ===== レイアウト =====
 function layout(){
@@ -270,12 +440,12 @@ function render(preview){
   let d = '';
   for (let x = sh.x0 + 1; x < sh.x1; x++) d += `M${px(x)} ${py(sh.y0) + 2}V${py(sh.y1) - 2}`;
   for (let y = sh.y0 + 1; y < sh.y1; y++) d += `M${px(sh.x0) + 2} ${py(y)}H${px(sh.x1) - 2}`;
-  g.innerHTML = `<path d="${d}" stroke="rgba(90,70,50,.28)" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+  g.innerHTML = `<path d="${d}" stroke="rgba(110,70,35,.22)" stroke-width="1" fill="none" stroke-linecap="round"/>`;
   desk.append(g);
   // 折りスジ
   for (const c of S.creases){
-    if (c.axis === 'v' && c.c >= sh.x0 && c.c <= sh.x1) desk.append(Object.assign(el('div', 'crease'), {style: `left:${px(c.c) - 1}px;top:${py(sh.y0)}px;width:2px;height:${(sh.y1 - sh.y0) * cell}px`}));
-    if (c.axis === 'h' && c.c >= sh.y0 && c.c <= sh.y1) desk.append(Object.assign(el('div', 'crease'), {style: `top:${py(c.c) - 1}px;left:${px(sh.x0)}px;height:2px;width:${(sh.x1 - sh.x0) * cell}px`}));
+    if (c.axis === 'v' && c.c >= sh.x0 && c.c <= sh.x1) desk.append(Object.assign(el('div', 'crease v'), {style: `left:${px(c.c) - 1}px;top:${py(sh.y0)}px;width:2px;height:${(sh.y1 - sh.y0) * cell}px`}));
+    if (c.axis === 'h' && c.c >= sh.y0 && c.c <= sh.y1) desk.append(Object.assign(el('div', 'crease h'), {style: `top:${py(c.c) - 1}px;left:${px(sh.x0)}px;height:2px;width:${(sh.x1 - sh.x0) * cell}px`}));
   }
   // 折り目タブ（紙のふち）と、折り目の線そのもののタップ領域
   if (!busy && S.movesLeft > 0 && !result){
@@ -295,7 +465,8 @@ function render(preview){
     }
   }
   // ユニット
-  for (const u of S.units){ if (u.dead) continue; const e = place(el('div', 'unit'), u.x, u.y); e.innerHTML = unitSVG(u); e.dataset.id = u.id; if (preview && preview.hide && preview.moved.has(u.id)) e.classList.add('hide'); desk.append(e); }
+  for (const u of S.units){ if (u.dead) continue; const e = place(el('div', 'unit t-' + u.type + (born ? ' born' : '')), u.x, u.y); e.style.setProperty('--d', born ? (u.id * .09) + 's' : (-(u.id * 0.7) % 3) + 's'); e.innerHTML = unitSVG(u); e.dataset.id = u.id; if (preview && preview.hide && preview.moved.has(u.id)) e.classList.add('hide'); desk.append(e); }
+  born = false;
   if (sel) drawSelection(preview);
   updateHUD();
 }
@@ -335,8 +506,8 @@ function drawSelection(preview){
 }
 function updateHUD(){
   const st = STAGES[stageIdx];
-  $('#stageNo').textContent = `第${stageIdx + 1}幕`;
-  $('#stageName').textContent = st.name;
+  $('#stageNo').textContent = `${stageIdx + 1}/${STAGES.length}`;
+  $('#stageName').textContent = `${CHAPTERS[st.ch].name}「${st.name}」`;
   const m = $('#moves'); m.innerHTML = '残り ';
   for (let i = 0; i < st.par; i++){ const d = el('i'); if (i >= S.movesLeft) d.classList.add('used'); m.append(d); }
   m.append(document.createTextNode(` ${S.movesLeft}/${st.par}`));
@@ -425,7 +596,8 @@ async function doFold(f){
   flap.style.transformOrigin = origin;
   desk.append(flap);
   Sound.fold();
-  flap.animate([{transform: 'rotate(0)', filter: 'brightness(1)'}, {transform: (f.axis === 'v' ? (f.side === 'a' ? 'rotateY(90deg)' : 'rotateY(-90deg)') : (f.side === 'a' ? 'rotateX(-90deg)' : 'rotateX(90deg)')) + ' translateZ(0)', filter: 'brightness(1.08)', offset: .5}, {transform: rot, filter: 'brightness(.97)'}],
+  const R = f.axis === 'v' ? 'rotateY' : 'rotateX', sgn = (f.axis === 'v') === (f.side === 'a') ? 1 : -1;
+  flap.animate([{transform: `${R}(0deg)`, filter: 'brightness(1)'}, {transform: `${R}(${90 * sgn}deg)`, filter: 'brightness(1.12)', offset: .5}, {transform: `${R}(${180 * sgn}deg)`, filter: 'brightness(.95)'}],
     {duration: 520 * ANIM, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards'});
   await wait(520);
   Sound.pata();
@@ -490,8 +662,8 @@ async function attackPhase(){
 // ===== 紙吹雪 =====
 const parts = []; let fxRaf = 0;
 function confetti(x, y){
-  const cols = ['#d2452c', '#2B4C7E', '#C5A059', '#f4ecd8', '#2C2C2C', '#e8a0a8'];
-  for (let i = 0; i < 46; i++){ const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4; parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: Math.random() * 6, vr: (Math.random() - .5) * .4, w: 4 + Math.random() * 5, h: 3 + Math.random() * 4, c: cols[i % cols.length], life: 60 + Math.random() * 40, ph: Math.random() * 6}); }
+  const cols = ['#2C2C2C', '#4b4b4b', '#1b1b1b', '#d2452c', '#C5A059', '#f2e6cc'];
+  for (let i = 0; i < 46; i++){ const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4; parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: Math.random() * 6, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 7, h: 6 + Math.random() * 6, c: cols[i % cols.length], life: 60 + Math.random() * 40, ph: Math.random() * 6}); }
   if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop);
 }
 function fxLoop(){
@@ -500,7 +672,7 @@ function fxLoop(){
   for (let i = parts.length - 1; i >= 0; i--){
     const p = parts[i]; p.life--; p.vy += .14; p.vx *= .985; p.vy *= .985; p.x += p.vx + Math.sin(p.life * .2 + p.ph) * .6; p.y += p.vy; p.r += p.vr;
     if (p.life <= 0){ parts.splice(i, 1); continue; }
-    g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.abs(Math.cos(p.life * .15 + p.ph))); g.globalAlpha = Math.min(1, p.life / 30); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+    g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.abs(Math.cos(p.life * .15 + p.ph))); g.globalAlpha = Math.min(1, p.life / 30); g.fillStyle = p.c; g.beginPath(); g.moveTo(-p.w / 2, -p.h / 2); g.lineTo(p.w / 2, -p.h / 2); g.lineTo(-p.w / 2, p.h / 2); g.closePath(); g.fill(); g.restore();
   }
   fxRaf = parts.length ? requestAnimationFrame(fxLoop) : 0;
   if (!fxRaf) g.clearRect(0, 0, fx.width, fx.height);
@@ -513,13 +685,20 @@ function modal(html, buttons){
   c.append(row); m.append(c); document.body.append(m); return m;
 }
 function win(){
-  result = 'win'; save.cleared[stageIdx] = Math.max(save.cleared[stageIdx] || 0, 1); persist();
+  result = 'win'; save.cleared[stageIdx] = 1; persist();
   Sound.clear(); setMsg('見事！');
-  const used = STAGES[stageIdx].par - S.movesLeft;
+  const st = STAGES[stageIdx], used = st.par - S.movesLeft;
   for (let i = 0; i < 4; i++) setTimeout(() => confetti(OX + Math.random() * N * cell, OY + Math.random() * N * cell * .5), i * 180);
   const last = stageIdx >= STAGES.length - 1;
-  setTimeout(() => modal(`<div class="stamp">見事</div><h2>${last ? '全幕制覇！' : '第' + (stageIdx + 1) + '幕 クリア'}</h2><p>「${STAGES[stageIdx].name}」<br>${used}手で敵をすべて倒した（手数 ${used}/${STAGES[stageIdx].par}）</p>${last ? '<p>すべての戦場を折りたたんだ。おみごと！</p>' : ''}`,
-    last ? [['ステージ選択', showMenu], ['もう一度', () => loadStage(stageIdx)]] : [['もう一度', () => loadStage(stageIdx)], ['次の幕へ ▶', () => loadStage(stageIdx + 1), 'ai']]), 700);
+  const chEnd = !last && STAGES[stageIdx + 1].ch !== st.ch;
+  const nCleared = Object.keys(save.cleared).length;
+  const title = last ? '千の折り鶴、ここに成る' : chEnd ? CHAPTERS[st.ch].name + '　完' : '其の' + (stageIdx + 1) + '　突破';
+  setTimeout(() => modal(`<div class="stamp">見事</div><h2 style="font-size:20px">${title}</h2><p>「${st.name}」<br>${used}手で墨狐をすべて祓った（手数 ${used}/${st.par}）</p><p style="font-size:12px;opacity:.7">踏破 ${nCleared} / ${STAGES.length}</p>${last ? '<p>すべての戦場を折りたたんだ。おみごと！</p>' : ''}`,
+    last ? [['ステージ選択', showMenu], ['もう一度', () => loadStage(stageIdx)]] : [['もう一度', () => loadStage(stageIdx)], ['次へ ▶', () => loadStage(stageIdx + 1), 'shu']]), 700);
+}
+function chapterBanner(ch){
+  const c = CHAPTERS[ch];
+  const m = modal(`<p style="font-size:13px;letter-spacing:.3em;opacity:.7;margin:0">${['一', '二', '三', '四', '五'][ch]}の巻</p><h2 style="font-size:30px;margin:8px 0">${c.name}</h2><p>${c.sub}</p>`, [['はじめる', () => {}, 'shu']]);
 }
 function fail(reason){
   result = 'fail'; Sound.fail(); setMsg(reason, true);
@@ -529,31 +708,97 @@ function undo(){ if (busy || !history.length) return; S = JSON.parse(history.pop
 function loadStage(i){
   stageIdx = i; const st = STAGES[i]; N = st.size || BOARD_N;
   S = makeState(st, N); history = []; sel = null; result = null; busy = false;
-  layout(); render();
-  setMsg(`第${i + 1}幕「${st.name}」— ${st.par}手以内に敵を全滅させよ`);
+  layout(); born = true; render();
+  save.last = i; persist();
+  setMsg(`其の${i + 1}「${st.name}」— ${st.par}手以内に墨狐を全滅させよ`);
+  if (i > 0 && st.ch !== STAGES[i - 1].ch && !save.seenCh?.[st.ch]){ save.seenCh = save.seenCh || {}; save.seenCh[st.ch] = 1; persist(); chapterBanner(st.ch); }
 }
 
 // ===== メニュー・凡例 =====
+let menuCh = null;
+const unlocked = i => { let hi = -1; for (const k in save.cleared) hi = Math.max(hi, +k); return i <= hi + 3 || save.cleared[i]; };
 function showMenu(){
-  const list = STAGES.map((s, i) => `<button class="stg${save.cleared[i] ? ' done' : ''}" data-i="${i}"><span class="no">${save.cleared[i] ? '✓' : i + 1}</span><span><b>第${i + 1}幕　${s.name}</b><small>手数 ${s.par}・敵 ${s.units.filter(u => u.team === 'enemy').length}体${s.units.some(u => u.team === 'object') ? '・守るものあり' : ''}</small></span></button>`).join('');
+  if (menuCh === null) menuCh = STAGES[stageIdx].ch;
+  const cast = ['knight', 'archer', 'lancer', 'mage', 'foe', 'chest', 'villager'].map(t => `<div>${unitSVG({team: t === 'foe' ? 'enemy' : (t === 'chest' || t === 'villager') ? 'object' : 'ally', type: t, dir: 1}, true)}${UNIT_NAME[t]}</div>`).join('');
   const m = modal(`<p class="logo">Fold Tactics<small>フォールド・タクティクス</small></p>
-    <div class="howto">1枚の和紙を<b>折りたたんで</b>戦場をゆがめ、味方（藍）の攻撃位置へ敵（墨）を運ぼう。<br>
+    <div class="chtabs">${CHAPTERS.map((c, i) => `<button class="chtab${i === menuCh ? ' on' : ''}" data-c="${i}">${c.name.split('　')[1]}</button>`).join('')}</div>
+    <div class="chsub">${CHAPTERS[menuCh].name}　${CHAPTERS[menuCh].sub}</div>
+    <div class="grid5">${STAGES.map((s, i) => s.ch !== menuCh ? '' : `<button class="stg${save.cleared[i] ? ' done' : ''}${i === stageIdx ? ' cur' : ''}${unlocked(i) ? '' : ' lock'}" data-i="${i}">${unlocked(i) ? i + 1 : '🔒'}<small>${s.par}手${s.size === 7 ? '・7×7' : ''}</small></button>`).join('')}</div>
+    <details class="howto"><summary><b>遊び方</b></summary>1枚の和紙を<b>折りたたんで</b>戦場をゆがめ、味方（藍）の攻撃位置へ墨狐を運ぼう。<br>
     ・紙のふちの<b>▼▶タブ</b>か折り目をタップ → 矢印で折る側をえらぶ → <b>もう一度タップで折る</b>（スワイプでもOK）<br>
-    ・折られた側のユニットは<b>鏡写しに移動し、向きも裏返る</b><br>・折るたびに味方が一斉に攻撃。<b>金色</b>に当てたら失敗<br>・小さい側（か同じ大きさ）しか折れない。重なる折り方はできない</div>
-    <div class="stagelist">${list}</div>`, [['とじる', () => {}]]);
-  m.querySelectorAll('.stg').forEach(b => b.onclick = () => { m.remove(); Sound.init(); loadStage(+b.dataset.i); });
+    ・折られた側のユニットは<b>鏡写しに移動し、向きも裏返る</b><br>・折るたびに味方が一斉に攻撃。<b>金色</b>に当てたら失敗<br>・小さい側（か同じ大きさ）しか折れない。重なる折り方はできない<br>・困ったら「ヒント」で次の一手が光る
+    <div class="cast">${cast}</div></details>`, [['とじる', () => {}]]);
+  m.querySelectorAll('.chtab').forEach(b => b.onclick = () => { menuCh = +b.dataset.c; m.remove(); showMenu(); Sound.tick(); });
+  m.querySelectorAll('.stg').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!unlocked(i)){ Sound.bad(); return; } m.remove(); Sound.init(); loadStage(i); });
 }
 function buildLegend(){
-  const info = [['knight', 'ナイト', '正面1マス'], ['archer', 'アーチャー', 'ちょうど3マス先'], ['lancer', 'ランサー', '当たるまで一直線'], ['mage', 'メイジ', '周り8マス']];
+  const info = [['knight', '兜', '正面1マス'], ['archer', '鶴', 'ちょうど3マス先'], ['lancer', '紙飛行機', '当たるまで一直線'], ['mage', '紙風船', '周り8マス']];
   $('#legend').innerHTML = info.map(([t, n, d]) => {
     const fake = {sheet: {x0: 0, y0: 0, x1: 5, y1: 5}, units: [{team: 'ally', type: t, x: 2, y: 4, dir: 0}]};
     if (t === 'mage') fake.units[0].y = 2;
     const cells = attackCells(fake, fake.units[0]);
-    let s = '<svg class="mini" viewBox="0 0 50 50"><rect width="50" height="50" fill="#f4ecd8" rx="3"/>';
-    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++){ const hit = cells.some(([a, b]) => a === x && b === y); const me = x === fake.units[0].x && y === fake.units[0].y; s += `<rect x="${x * 10 + .5}" y="${y * 10 + .5}" width="9" height="9" fill="${me ? '#2B4C7E' : hit ? '#d2452c' : '#e6dcc4'}" opacity="${hit ? .8 : 1}"/>`; }
-    return `<div class="lg">${s}</svg><span><b>${n}</b>${d}</span></div>`;
+    let s = '<svg class="mini" viewBox="0 0 50 50"><rect width="50" height="50" fill="#f2e6cc" rx="2"/>';
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++){ const hit = cells.some(([a, b]) => a === x && b === y); const me = x === fake.units[0].x && y === fake.units[0].y; s += `<rect x="${x * 10 + .5}" y="${y * 10 + .5}" width="9" height="9" fill="${me ? '#2B4C7E' : hit ? '#d2452c' : '#e2d2b0'}" opacity="${hit ? .85 : 1}"/>`; }
+    const ic = unitSVG({team: 'ally', type: t, dir: t === 'archer' ? 1 : 0}, true).replace('<svg ', '<svg class="ic" ');
+    return `<div class="lg"><div class="row">${ic}${s}</svg></div><span><b>${n}</b>${d}</span></div>`;
   }).join('');
 }
+
+// ===== ヒント（いまの盤面から解を探す） =====
+function solveFrom(s0){
+  let best = null;
+  (function dfs(s, path){
+    if (best && path.length >= best.length) return;
+    if (s.movesLeft <= 0) return;
+    for (const f of foldOptions(s)){
+      const r = applyFold(s, f); if (r.collisions.length) continue;
+      const a = resolveAttack(r.state); if (a.objHit.length) continue;
+      a.killed.forEach(k => r.state.units.find(u => u.id === k.id).dead = true);
+      const p = path.concat([f]);
+      if (!r.state.units.some(u => !u.dead && u.team === 'enemy')){ if (!best || p.length < best.length) best = p; continue; }
+      dfs(r.state, p);
+    }
+  })(cloneState(s0), []);
+  return best;
+}
+function showHint(){
+  if (busy || result) return;
+  Sound.tick();
+  const st = STAGES[stageIdx];
+  const p = solveFrom(S);
+  if (!p){ modal(`<h2>ヒント</h2><p>この盤面からはもう解けないようだ…<br>「1手戻す」か「リセット」でやり直そう。</p>`, [['1手戻す', undo], ['リセット', () => loadStage(stageIdx), 'shu']]); return; }
+  const f = p[0];
+  const sh = S.sheet;
+  const line = f.axis === 'v' ? `左から${f.c - sh.x0}本目の縦の折り目で、${f.side === 'a' ? '左側を右へ' : '右側を左へ'}` : `上から${f.c - sh.y0}本目の横の折り目で、${f.side === 'a' ? '上側を下へ' : '下側を上へ'}`;
+  modal(`<h2>ヒント</h2>${st.hint ? `<p>${st.hint}</p>` : ''}<p>次の一手：<b>${line}</b>折る。</p><p style="font-size:12px;opacity:.7">盤面にプレビューを出しておきます。</p>`, [['見てみる', () => { sel = {axis: f.axis, c: f.c, side: null}; preview(f.side); const h = [...desk.querySelectorAll('.handle.sel')]; h.forEach(e => e.classList.add('hint')); }, 'shu']]);
+}
+
+// ===== 背景：舞う紙片と灯り =====
+(function bgLoop(){
+  const cv = $('#bg'), g = cv.getContext('2d'); let W, H, P = [];
+  const resize = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; };
+  resize(); addEventListener('resize', resize);
+  const cols = ['#ff9a4a', '#ffcf7a', '#d2452c', '#f2e6cc', '#7a9fd2'];
+  for (let i = 0; i < 26; i++) P.push({x: Math.random(), y: Math.random(), s: 3 + Math.random() * 6, v: .00015 + Math.random() * .0004, a: Math.random() * 6, va: (Math.random() - .5) * .02, c: cols[i % cols.length], w: Math.random() * 6, glow: Math.random() < .5});
+  function frame(){
+    if (!document.hidden){
+      g.clearRect(0, 0, W, H);
+      const k = devicePixelRatio;
+      for (const p of P){
+        p.y -= p.v; p.a += p.va; p.w += .01; if (p.y < -.05){ p.y = 1.05; p.x = Math.random(); }
+        const x = (p.x + Math.sin(p.w) * .02) * W, y = p.y * H;
+        g.save(); g.translate(x, y); g.rotate(p.a); g.scale(1, Math.abs(Math.cos(p.a * 1.3)) * .8 + .2);
+        if (p.glow){ g.shadowColor = p.c; g.shadowBlur = 10 * k; }
+        g.globalAlpha = .55; g.fillStyle = p.c;
+        const s = p.s * k; g.beginPath(); g.moveTo(-s, -s); g.lineTo(s, -s); g.lineTo(-s, s); g.closePath(); g.fill();
+        g.globalAlpha = .3; g.beginPath(); g.moveTo(s, -s); g.lineTo(s, s); g.lineTo(-s, s); g.closePath(); g.fill();
+        g.restore();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
 
 // ===== サウンド（Web Audio） =====
 const Sound = (() => {
@@ -579,14 +824,14 @@ const Sound = (() => {
 // ===== 起動 =====
 $('#undoBtn').onclick = undo;
 $('#resetBtn').onclick = () => { if (busy) return; Sound.tick(); loadStage(stageIdx); };
-$('#hintBtn').onclick = () => { Sound.tick(); modal(`<h2>ヒント</h2><p>${STAGES[stageIdx].hint}</p><p style="font-size:12px;opacity:.7">紙のふちのタブ（▼▶）で折り目をえらび、矢印で折る側を決めると、移動先（うすい影）と攻撃範囲（赤）が見えます。</p>`, [['わかった', () => {}]]); };
+$('#hintBtn').onclick = showHint;
 $('#menuBtn').onclick = () => { Sound.tick(); showMenu(); };
 $('#muteBtn').onclick = () => { save.muted = !save.muted; persist(); Sound.init(); updateHUD(); };
 window.addEventListener('keydown', e => { if (e.key === 'z' || e.key === 'u') undo(); if (e.key === 'r') loadStage(stageIdx); if (e.key === 'Escape' && sel){ sel = null; render(); } });
 window.addEventListener('resize', () => { if (!busy){ layout(); render(sel && sel.side ? applyFold(S, sel) : null); } });
 document.addEventListener('pointerdown', () => Sound.init(), {once: true});
 buildLegend();
-loadStage(Math.min(STAGES.length - 1, Object.keys(save.cleared).length));
+{ let s0 = save.last ?? 0; if (save.cleared[s0]){ let n = s0; while (n < STAGES.length - 1 && save.cleared[n]) n++; s0 = n; } loadStage(Math.min(STAGES.length - 1, s0)); }
 showMenu();
 
 
