@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#b9a58a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fold Tactics">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Fold Tactics（フォールド・タクティクス）</title>
+<style>
+:root{--ai:#2B4C7E;--sumi:#2C2C2C;--kin:#C5A059;--shu:#d2452c;--washi:#f4ecd8;--washi2:#ebe0c6;--ink:#3a3128;--desk1:#b9a58a;--desk2:#a8937a;--cell:56px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;background:var(--desk1)}
+body{background:
+  repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),
+  repeating-linear-gradient(88deg,rgba(80,50,20,.05) 0 1px,transparent 1px 23px),
+  linear-gradient(180deg,#c3ae92,#a8937a)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:720px;margin:0 auto;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:8px;padding:8px 2px 4px}
+.title{flex:1;min-width:0}
+.title b{display:block;font-size:18px;letter-spacing:.06em}
+.title small{font-size:11px;opacity:.75}
+.pill{background:rgba(244,236,216,.85);border:1px solid rgba(60,40,20,.25);border-radius:6px;padding:4px 8px;font-size:13px;box-shadow:0 2px 0 rgba(60,40,20,.18);white-space:nowrap}
+.moves{display:flex;align-items:center;gap:3px}
+.moves i{width:14px;height:14px;display:inline-block;background:var(--shu);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);opacity:.9}
+.moves i.used{background:#b8ab95;opacity:.5}
+.iconbtn{width:38px;height:38px;border-radius:8px;border:1px solid rgba(60,40,20,.3);background:rgba(244,236,216,.9);box-shadow:0 2px 0 rgba(60,40,20,.25);font-size:18px;display:flex;align-items:center;justify-content:center}
+.iconbtn:active{transform:translateY(2px);box-shadow:none}
+#msg{min-height:40px;text-align:center;font-size:14px;line-height:1.4;padding:4px 6px;display:flex;align-items:center;justify-content:center}
+#msg.warn{color:#a3271a;font-weight:bold}
+#stageWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+#desk{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1400px}
+#paper{position:absolute;background-color:var(--washi);border-radius:2px;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 22px rgba(60,40,20,.28),0 2px 4px rgba(60,40,20,.2);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='turbulence' baseFrequency='.012 .09' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 .6  0 0 0 0 .5  0 0 0 0 .3  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")}
+.layer{position:absolute;pointer-events:none;background:rgba(120,90,50,.07);box-shadow:inset 0 0 0 1px rgba(120,90,50,.08)}
+.layer.l3{background:rgba(120,90,50,.13)}
+.flapEdge{position:absolute;pointer-events:none}
+.crease{position:absolute;pointer-events:none;background:rgba(255,255,255,.85);box-shadow:0 0 3px rgba(255,255,255,.9),0 0 1px rgba(120,90,50,.5)}
+svg.grid{position:absolute;pointer-events:none;overflow:visible}
+.unit{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:left .3s ease,top .3s ease;z-index:5}
+.unit svg{width:84%;height:84%;filter:drop-shadow(1px 2px 0 rgba(40,25,10,.28)) drop-shadow(0 3px 3px rgba(40,25,10,.18));overflow:visible}
+.unit.ghost{opacity:.5;z-index:7}
+.unit.ghost svg{filter:none}
+.unit.hide{visibility:hidden}
+.unit.dead{opacity:0;transform:scale(.3) rotate(30deg);transition:opacity .4s,transform .4s}
+.atk{position:absolute;pointer-events:none;background:rgba(210,69,44,.28);border:1.5px solid rgba(210,69,44,.65);border-radius:3px;z-index:4}
+.atk.obj{background:rgba(255,40,20,.45);animation:blink .5s steps(2) infinite}
+.coll{position:absolute;pointer-events:none;z-index:8;background:rgba(220,30,20,.35);border:2px solid #c81e14;animation:blink .5s steps(2) infinite}
+.coll::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(var(--cell)*.5);font-weight:bold;text-shadow:0 0 3px #800}
+@keyframes blink{50%{opacity:.45}}
+.foldzone{position:absolute;pointer-events:none;background:rgba(43,76,126,.12);z-index:3;border:1px dashed rgba(43,76,126,.35)}
+.foldline{position:absolute;pointer-events:none;z-index:9}
+.cz{position:absolute;z-index:6}
+.handle{position:absolute;z-index:10;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6a5a48;background:rgba(244,236,216,.75);border:1px solid rgba(90,70,40,.35);border-radius:4px;box-shadow:0 1px 0 rgba(60,40,20,.2)}
+.handle::before{content:"";width:0;height:0}
+.handle.v::before{border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #8a7458}
+.handle.h::before{border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid #8a7458}
+.handle.sel{background:#fff6d8;border-color:var(--shu)}
+.handle.sel::before{border-top-color:var(--shu);border-left-color:var(--shu)}
+.arrow{position:absolute;z-index:12;border:2px solid var(--ai);background:rgba(255,252,240,.95);color:var(--ai);border-radius:22px;padding:6px 10px;font-size:13px;font-weight:bold;box-shadow:0 3px 0 rgba(43,76,126,.35);white-space:nowrap;transform:translate(-50%,-50%)}
+.arrow.armed{background:var(--ai);color:#fff;animation:pulse .9s ease-in-out infinite}
+.arrow.blocked{border-color:#c81e14;color:#c81e14;background:#fff0ec}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(43,76,126,.25),0 3px 0 rgba(43,76,126,.35)}}
+.flap{position:absolute;z-index:20;transform-style:preserve-3d;pointer-events:none}
+.flap .face{position:absolute;inset:0;backface-visibility:hidden;background:var(--washi);box-shadow:0 0 0 1px rgba(120,90,50,.15)}
+.flap .back{transform:rotateY(180deg);background:var(--washi2)}
+.flap.hz .back{transform:rotateX(180deg)}
+.flap .unit{transition:none}
+canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:30}
+footer{display:flex;flex-direction:column;gap:6px;padding:6px 0 10px}
+.btns{display:flex;gap:8px}
+.btn{flex:1;border:1px solid rgba(60,40,20,.35);background:rgba(244,236,216,.95);border-radius:8px;padding:10px 6px;font-size:15px;box-shadow:0 3px 0 rgba(60,40,20,.25)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn:disabled{opacity:.45}
+.btn.ai{background:var(--ai);color:#fff;border-color:#1d355a}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lg{background:rgba(244,236,216,.8);border:1px solid rgba(60,40,20,.2);border-radius:6px;padding:4px;display:flex;align-items:center;gap:4px;font-size:11px}
+.lg svg.mini{width:30px;height:30px;flex:none}
+.lg span{line-height:1.25;min-width:0}.lg span b{display:block;font-size:11px;white-space:nowrap;letter-spacing:-.03em}
+@media (max-width:420px){.lg{flex-direction:column;text-align:center;font-size:10px;gap:2px}.lg svg.mini{width:26px;height:26px}}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(50,35,20,.45);padding:18px}
+.card{background:var(--washi);border-radius:4px;padding:20px 18px;width:min(100%,380px);box-shadow:0 14px 30px rgba(30,20,10,.4);text-align:center;position:relative;background-image:inherit}
+.card h2{margin:0 0 6px;font-size:24px;letter-spacing:.1em}
+.card p{font-size:14px;line-height:1.7;margin:6px 0}
+.card .btns{margin-top:12px}
+.stamp{display:inline-block;border:3px solid var(--shu);color:var(--shu);padding:4px 14px;font-size:26px;font-weight:bold;transform:rotate(-8deg);border-radius:6px;margin:6px 0;animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:rotate(-8deg) scale(2.4);opacity:0}}
+.stagelist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.stg{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid rgba(60,40,20,.3);background:#fffaf0;border-radius:6px;padding:10px;box-shadow:0 2px 0 rgba(60,40,20,.2)}
+.stg .no{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--ai);color:#fff;border-radius:4px;font-size:16px}
+.stg.done .no{background:var(--shu)}
+.stg small{display:block;font-size:11px;opacity:.7}
+.logo{font-size:30px;letter-spacing:.12em;margin:0}
+.logo small{display:block;font-size:13px;letter-spacing:.3em;opacity:.7}
+.howto{text-align:left;font-size:13px;line-height:1.7;background:rgba(255,255,255,.5);border-radius:6px;padding:8px 10px;margin-top:8px}
+.howto b{color:var(--shu)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="iconbtn" id="menuBtn" title="ステージ選択">☰</button>
+    <div class="title"><b>Fold Tactics</b><small id="stageName">フォールド・タクティクス</small></div>
+    <div class="pill" id="stageNo">第1幕</div>
+    <div class="pill moves" id="moves" title="残り手数"></div>
+    <button class="iconbtn" id="muteBtn" title="音のオン・オフ">🔊</button>
+  </header>
+  <div id="msg">折り目（紙のふちの▼▶）をタップするか、紙の上をスワイプしてね</div>
+  <div id="stageWrap"><div id="desk"><div id="paper"></div><canvas id="fx"></canvas></div></div>
+  <footer>
+    <div class="btns">
+      <button class="btn" id="undoBtn">↶ 1手戻す</button>
+      <button class="btn" id="resetBtn">⟲ リセット</button>
+      <button class="btn" id="hintBtn">？ ヒント</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </footer>
+</div>
+<script>
+// ===== Fold Tactics core logic (shared by game & solver) =====
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 0上 1右 2下 3左
+function cloneState(s){ return {sheet: {...s.sheet}, units: s.units.map(u => ({...u})), layers: s.layers.map(r => r.slice()), creases: s.creases.slice(), movesLeft: s.movesLeft}; }
+function inSheet(s, x, y){ return x >= s.sheet.x0 && x < s.sheet.x1 && y >= s.sheet.y0 && y < s.sheet.y1; }
+// fold = {axis:'v'|'h', c: 境目の座標, side: 'a'(左/上を折る) | 'b'(右/下を折る)}
+function foldOptions(s){
+  const out = [], sh = s.sheet;
+  for (let c = sh.x0 + 1; c < sh.x1; c++){ const a = c - sh.x0, b = sh.x1 - c; if (a <= b) out.push({axis: 'v', c, side: 'a'}); if (b <= a) out.push({axis: 'v', c, side: 'b'}); }
+  for (let c = sh.y0 + 1; c < sh.y1; c++){ const a = c - sh.y0, b = sh.y1 - c; if (a <= b) out.push({axis: 'h', c, side: 'a'}); if (b <= a) out.push({axis: 'h', c, side: 'b'}); }
+  return out;
+}
+function canFoldSide(s, axis, c, side){ const sh = s.sheet; if (axis === 'v'){ const a = c - sh.x0, b = sh.x1 - c; return side === 'a' ? a <= b : b <= a; } const a = c - sh.y0, b = sh.y1 - c; return side === 'a' ? a <= b : b <= a; }
+function onFoldSide(f, x, y){ const v = f.axis === 'v' ? x : y; return f.side === 'a' ? v < f.c : v >= f.c; }
+function mirror(f, x, y){ return f.axis === 'v' ? [2 * f.c - 1 - x, y] : [x, 2 * f.c - 1 - y]; }
+function flipDir(f, d){ if (f.axis === 'v') return d === 1 ? 3 : d === 3 ? 1 : d; return d === 0 ? 2 : d === 2 ? 0 : d; }
+// 折った結果（衝突があれば collisions に入る）
+function applyFold(s, f){
+  const n = cloneState(s), collisions = [];
+  const moved = new Set();
+  for (const u of n.units){ if (u.dead) continue; if (onFoldSide(f, u.x, u.y)){ const [x, y] = mirror(f, u.x, u.y); u.x = x; u.y = y; u.dir = flipDir(f, u.dir); moved.add(u.id); } }
+  const occ = {};
+  for (const u of n.units){ if (u.dead) continue; const k = u.x + ',' + u.y; if (occ[k]) collisions.push([u.x, u.y]); else occ[k] = u.id; }
+  // 紙の重なり（層）
+  const sh = n.sheet, L = s.layers;
+  for (let y = sh.y0; y < sh.y1; y++) for (let x = sh.x0; x < sh.x1; x++){
+    if (onFoldSide(f, x, y)){ const [mx, my] = mirror(f, x, y); n.layers[my][mx] += L[y][x]; }
+  }
+  for (let y = sh.y0; y < sh.y1; y++) for (let x = sh.x0; x < sh.x1; x++) if (onFoldSide(f, x, y)) n.layers[y][x] = 0;
+  if (f.axis === 'v'){ if (f.side === 'a') n.sheet.x0 = f.c; else n.sheet.x1 = f.c; }
+  else { if (f.side === 'a') n.sheet.y0 = f.c; else n.sheet.y1 = f.c; }
+  n.creases.push({axis: f.axis, c: f.c});
+  n.movesLeft--;
+  return {state: n, collisions, moved};
+}
+// 攻撃範囲の計算
+function attackCells(s, u){
+  const cells = [], [dx, dy] = DIRS[u.dir];
+  const at = (x, y) => s.units.find(v => !v.dead && v.x === x && v.y === y);
+  if (u.type === 'knight'){ cells.push([u.x + dx, u.y + dy]); }
+  else if (u.type === 'archer'){ cells.push([u.x + dx * 3, u.y + dy * 3]); }
+  else if (u.type === 'lancer'){ let x = u.x + dx, y = u.y + dy; while (inSheet(s, x, y)){ cells.push([x, y]); const v = at(x, y); if (v && (v.team === 'enemy' || v.team === 'object')) break; x += dx; y += dy; } }
+  else if (u.type === 'mage'){ for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++) if (xx || yy) cells.push([u.x + xx, u.y + yy]); }
+  return cells.filter(([x, y]) => inSheet(s, x, y));
+}
+function resolveAttack(s){
+  const hits = new Set(), lines = [];
+  for (const u of s.units) if (!u.dead && u.team === 'ally'){ const c = attackCells(s, u); lines.push({u, cells: c}); c.forEach(([x, y]) => hits.add(x + ',' + y)); }
+  const killed = [], objHit = [];
+  for (const v of s.units){ if (v.dead || !hits.has(v.x + ',' + v.y)) continue; if (v.team === 'enemy') killed.push(v); else if (v.team === 'object') objHit.push(v); }
+  return {hits, lines, killed, objHit};
+}
+function makeState(stage, N){
+  const units = stage.units.map((u, i) => ({id: i, dir: 0, ...u, dead: false}));
+  return {sheet: {x0: 0, y0: 0, x1: N, y1: N}, units, layers: Array.from({length: N}, () => Array(N).fill(1)), creases: [], movesLeft: stage.par};
+}
+if (typeof module !== 'undefined') module.exports = {DIRS, cloneState, inSheet, foldOptions, canFoldSide, onFoldSide, mirror, flipDir, applyFold, attackCells, resolveAttack, makeState};
+
+const STAGES = [
+  {name: 'はじめての折り', par: 1, hint: '紙の右端を左へ折ると、敵の位置が鏡写しに動く。ナイトは正面1マスを斬る。', units: [
+    {team: 'ally', type: 'knight', x: 1, y: 2, dir: 1}, {team: 'enemy', type: 'foe', x: 5, y: 2}]},
+  {name: '弓は三つ先', par: 2, hint: 'アーチャーは「ちょうど3マス先」だけを射る。まず上下に、次に左右に折ってみよう。', units: [
+    {team: 'ally', type: 'archer', x: 5, y: 1, dir: 3}, {team: 'ally', type: 'knight', x: 1, y: 3, dir: 1},
+    {team: 'enemy', type: 'foe', x: 5, y: 0}, {team: 'enemy', type: 'foe', x: 2, y: 0}]},
+  {name: '金の宝を守れ', par: 2, hint: 'ランサーの槍は最初に当たったものまで一直線。金の宝箱に当たったら失敗だ。折られた側は向きも裏返る。', units: [
+    {team: 'ally', type: 'lancer', x: 3, y: 1, dir: 0}, {team: 'ally', type: 'knight', x: 0, y: 2, dir: 3},
+    {team: 'enemy', type: 'foe', x: 3, y: 3}, {team: 'enemy', type: 'foe', x: 4, y: 3}, {team: 'object', type: 'chest', x: 5, y: 0}]},
+  {name: '村人のそばで', par: 2, hint: 'メイジは周り8マスをすべて焼く。村人を巻きこまないように。', units: [
+    {team: 'ally', type: 'mage', x: 0, y: 2, dir: 0}, {team: 'ally', type: 'archer', x: 3, y: 0, dir: 3},
+    {team: 'enemy', type: 'foe', x: 1, y: 5}, {team: 'enemy', type: 'foe', x: 5, y: 1}, {team: 'enemy', type: 'foe', x: 4, y: 5}, {team: 'object', type: 'villager', x: 0, y: 5}]},
+  {name: '千代紙の陣', par: 3, hint: '四人の力を合わせよう。小さい側しか折れない。重なる折り方はできない。', units: [
+    {team: 'ally', type: 'knight', x: 1, y: 5, dir: 0}, {team: 'ally', type: 'archer', x: 4, y: 2, dir: 3}, {team: 'ally', type: 'lancer', x: 5, y: 1, dir: 2}, {team: 'ally', type: 'mage', x: 5, y: 4, dir: 3},
+    {team: 'enemy', type: 'foe', x: 3, y: 3}, {team: 'enemy', type: 'foe', x: 2, y: 2}, {team: 'enemy', type: 'foe', x: 3, y: 4}, {team: 'enemy', type: 'foe', x: 3, y: 2}, {team: 'object', type: 'chest', x: 0, y: 2}]},
+];
+if (typeof module !== 'undefined') module.exports = STAGES;
+
+// ===== 設定 =====
+const BOARD_N = 6;          // 盤面の大きさ（9 にすると 9×9。ステージ側で size を指定することもできる）
+const ANIM = 1;             // アニメ速度倍率
+const SAVE_KEY = 'fold-tactics-v1';
+
+// ===== 状態 =====
+const $ = s => document.querySelector(s);
+const desk = $('#desk'), paperEl = $('#paper'), fx = $('#fx');
+let stageIdx = 0, N = BOARD_N, S = null, history = [], sel = null, busy = false, cell = 56, OX = 0, OY = 0;
+const save = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {cleared: {}, muted: false}; } catch (e) { return {cleared: {}, muted: false}; } })();
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+const el = (tag, cls, style) => { const e = document.createElement(tag); if (cls) e.className = cls; if (style) Object.assign(e.style, style); return e; };
+const alive = () => S.units.filter(u => !u.dead);
+
+// ===== ユニットの絵（色画用紙の切り絵風SVG） =====
+const COLORS = {ally: '#2B4C7E', enemy: '#2C2C2C', object: '#C5A059'};
+function unitSVG(u, opts = {}){
+  const c = COLORS[u.team], lite = u.team === 'ally' ? '#3d64a0' : u.team === 'enemy' ? '#454545' : '#d8b876';
+  const W = '#f4ecd8';
+  let body = '';
+  // 紙の台座（少しいびつな形）
+  const base = `<path d="M12 18 Q10 8 22 9 L78 8 Q91 9 90 22 L91 78 Q90 91 78 90 L22 91 Q9 90 10 78 Z" fill="${c}"/><path d="M16 20 Q15 13 23 13 L76 12 Q85 13 85 22 L86 32 Q50 26 15 34 Z" fill="${lite}" opacity=".7"/>`;
+  const sym = {
+    knight: `<path d="M50 20 L56 26 L56 62 L44 62 L44 26 Z" fill="${W}"/><rect x="34" y="62" width="32" height="6" rx="2" fill="${W}"/><rect x="46" y="68" width="8" height="12" fill="${W}"/>`,
+    archer: `<path d="M34 18 Q70 50 34 82" fill="none" stroke="${W}" stroke-width="6" stroke-linecap="round"/><line x1="34" y1="20" x2="34" y2="80" stroke="${W}" stroke-width="2"/><line x1="30" y1="50" x2="74" y2="50" stroke="${W}" stroke-width="4"/><path d="M74 50 L64 44 L64 56 Z" fill="${W}"/>`,
+    lancer: `<line x1="50" y1="30" x2="50" y2="84" stroke="${W}" stroke-width="6" stroke-linecap="round"/><path d="M50 12 L60 32 L50 38 L40 32 Z" fill="${W}"/><rect x="40" y="40" width="20" height="4" fill="${W}"/>`,
+    mage: `<path d="M50 14 L68 58 L32 58 Z" fill="${W}"/><rect x="26" y="58" width="48" height="7" rx="3" fill="${W}"/><circle cx="50" cy="76" r="7" fill="${W}"/><path d="M50 30 l3 6 6 1 -5 4 2 6 -6-3 -6 3 2-6 -5-4 6-1z" fill="${c}"/>`,
+    foe: `<path d="M30 34 L24 14 L40 28 Q50 24 60 28 L76 14 L70 34 Q80 50 70 70 Q50 86 30 70 Q20 50 30 34 Z" fill="${W}" opacity=".93"/><path d="M36 46 L46 50 L36 54 Z M64 46 L54 50 L64 54 Z" fill="${c}"/><path d="M38 64 L44 60 L50 64 L56 60 L62 64" fill="none" stroke="${c}" stroke-width="3"/>`,
+    chest: `<rect x="22" y="38" width="56" height="38" rx="3" fill="${W}"/><path d="M22 38 Q50 18 78 38 Z" fill="${W}"/><rect x="22" y="46" width="56" height="4" fill="${c}"/><rect x="45" y="44" width="10" height="12" rx="2" fill="${c}"/>`,
+    villager: `<circle cx="50" cy="32" r="11" fill="${W}"/><path d="M30 80 Q30 50 50 48 Q70 50 70 80 Z" fill="${W}"/><path d="M34 24 Q50 8 66 24 Z" fill="${W}"/>`,
+  }[u.type] || '';
+  body = base + sym;
+  // 向きの印（味方は三角）
+  let mark = '';
+  if (u.team === 'ally'){
+    mark = `<g transform="rotate(${u.dir * 90} 50 50)"><path d="M50 -6 L62 10 L38 10 Z" fill="${c}" stroke="${W}" stroke-width="3" stroke-linejoin="round"/></g>`;
+  }
+  return `<svg viewBox="0 0 100 100">${body}${mark}</svg>`;
+}
+
+// ===== レイアウト =====
+function layout(){
+  const wrap = $('#stageWrap').getBoundingClientRect();
+  const m = .75; // ふちの折り目タブの余白（マス単位）
+  cell = Math.floor(Math.min((wrap.width - 8) / (N + m + .25), (wrap.height - 8) / (N + m + .25)));
+  cell = Math.max(28, Math.min(cell, 96));
+  OX = Math.round(cell * m); OY = Math.round(cell * m);
+  desk.style.width = (OX + N * cell + cell * .25) + 'px';
+  desk.style.height = (OY + N * cell + cell * .25) + 'px';
+  document.documentElement.style.setProperty('--cell', cell + 'px');
+  fx.width = desk.clientWidth * devicePixelRatio; fx.height = desk.clientHeight * devicePixelRatio;
+  fx.style.width = desk.clientWidth + 'px'; fx.style.height = desk.clientHeight + 'px';
+}
+const px = x => OX + x * cell, py = y => OY + y * cell;
+function place(e, x, y, w = 1, h = 1){ e.style.left = px(x) + 'px'; e.style.top = py(y) + 'px'; e.style.width = w * cell + 'px'; e.style.height = h * cell + 'px'; return e; }
+
+// ===== 描画 =====
+function clearLayer(){ desk.querySelectorAll(':scope > :not(#paper):not(#fx)').forEach(e => e.remove()); }
+function render(preview){
+  clearLayer();
+  const sh = S.sheet;
+  paperEl.style.left = px(sh.x0) + 'px'; paperEl.style.top = py(sh.y0) + 'px';
+  paperEl.style.width = (sh.x1 - sh.x0) * cell + 'px'; paperEl.style.height = (sh.y1 - sh.y0) * cell + 'px';
+  // 紙の重なり
+  for (let y = sh.y0; y < sh.y1; y++) for (let x = sh.x0; x < sh.x1; x++){ const L = S.layers[y][x]; if (L >= 2) desk.append(place(el('div', 'layer' + (L >= 3 ? ' l3' : '')), x, y)); }
+  // マス目（薄いインク）
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); g.setAttribute('class', 'grid');
+  g.style.left = '0'; g.style.top = '0'; g.setAttribute('width', desk.clientWidth); g.setAttribute('height', desk.clientHeight);
+  let d = '';
+  for (let x = sh.x0 + 1; x < sh.x1; x++) d += `M${px(x)} ${py(sh.y0) + 2}V${py(sh.y1) - 2}`;
+  for (let y = sh.y0 + 1; y < sh.y1; y++) d += `M${px(sh.x0) + 2} ${py(y)}H${px(sh.x1) - 2}`;
+  g.innerHTML = `<path d="${d}" stroke="rgba(90,70,50,.28)" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+  desk.append(g);
+  // 折りスジ
+  for (const c of S.creases){
+    if (c.axis === 'v' && c.c >= sh.x0 && c.c <= sh.x1) desk.append(Object.assign(el('div', 'crease'), {style: `left:${px(c.c) - 1}px;top:${py(sh.y0)}px;width:2px;height:${(sh.y1 - sh.y0) * cell}px`}));
+    if (c.axis === 'h' && c.c >= sh.y0 && c.c <= sh.y1) desk.append(Object.assign(el('div', 'crease'), {style: `top:${py(c.c) - 1}px;left:${px(sh.x0)}px;height:2px;width:${(sh.x1 - sh.x0) * cell}px`}));
+  }
+  // 折り目タブ（紙のふち）と、折り目の線そのもののタップ領域
+  if (!busy && S.movesLeft > 0 && !result){
+    for (let c = sh.x0 + 1; c < sh.x1; c++){
+      const h = el('button', 'handle v' + (sel && sel.axis === 'v' && sel.c === c ? ' sel' : ''));
+      Object.assign(h.style, {left: px(c) - cell * .28 + 'px', top: py(sh.y0) - cell * .62 + 'px', width: cell * .56 + 'px', height: cell * .5 + 'px'});
+      h.onclick = e => { e.stopPropagation(); selectCrease('v', c); }; desk.append(h);
+      const z = el('div', 'cz'); Object.assign(z.style, {left: px(c) - 9 + 'px', top: py(sh.y0) + 'px', width: '18px', height: (sh.y1 - sh.y0) * cell + 'px'});
+      z.dataset.axis = 'v'; z.dataset.c = c; desk.append(z);
+    }
+    for (let c = sh.y0 + 1; c < sh.y1; c++){
+      const h = el('button', 'handle h' + (sel && sel.axis === 'h' && sel.c === c ? ' sel' : ''));
+      Object.assign(h.style, {top: py(c) - cell * .28 + 'px', left: px(sh.x0) - cell * .62 + 'px', height: cell * .56 + 'px', width: cell * .5 + 'px'});
+      h.onclick = e => { e.stopPropagation(); selectCrease('h', c); }; desk.append(h);
+      const z = el('div', 'cz'); Object.assign(z.style, {top: py(c) - 9 + 'px', left: px(sh.x0) + 'px', height: '18px', width: (sh.x1 - sh.x0) * cell + 'px'});
+      z.dataset.axis = 'h'; z.dataset.c = c; desk.append(z);
+    }
+  }
+  // ユニット
+  for (const u of S.units){ if (u.dead) continue; const e = place(el('div', 'unit'), u.x, u.y); e.innerHTML = unitSVG(u); e.dataset.id = u.id; if (preview && preview.hide && preview.moved.has(u.id)) e.classList.add('hide'); desk.append(e); }
+  if (sel) drawSelection(preview);
+  updateHUD();
+}
+function drawSelection(preview){
+  const sh = S.sheet;
+  // 山折り線（一点鎖線）
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); line.setAttribute('class', 'foldline');
+  line.style.left = '0'; line.style.top = '0'; line.setAttribute('width', desk.clientWidth); line.setAttribute('height', desk.clientHeight);
+  const p = sel.axis === 'v' ? `M${px(sel.c)} ${py(sh.y0) - 6}V${py(sh.y1) + 6}` : `M${px(sh.x0) - 6} ${py(sel.c)}H${px(sh.x1) + 6}`;
+  line.innerHTML = `<path d="${p}" stroke="#2B4C7E" stroke-width="2.5" stroke-dasharray="10 4 2 4" fill="none"/>`;
+  desk.append(line);
+  // 折る側の矢印ボタン
+  for (const side of ['a', 'b']){
+    if (!canFoldSide(S, sel.axis, sel.c, side)) continue;
+    let cx, cy, label;
+    if (sel.axis === 'v'){ const x0 = side === 'a' ? sh.x0 : sel.c, x1 = side === 'a' ? sel.c : sh.x1; cx = px((x0 + x1) / 2); cy = py(sh.y1) + cell * .02; label = side === 'a' ? '左を右へ ▶' : '◀ 右を左へ'; cy = py((sh.y0 + sh.y1) / 2); }
+    else { const y0 = side === 'a' ? sh.y0 : sel.c, y1 = side === 'a' ? sel.c : sh.y1; cy = py((y0 + y1) / 2); cx = px((sh.x0 + sh.x1) / 2); label = side === 'a' ? '上を下へ ▼' : '▲ 下を上へ'; }
+    const armed = sel.side === side;
+    const b = el('button', 'arrow' + (armed ? (preview && preview.collisions.length ? ' blocked' : ' armed') : ''));
+    b.textContent = armed ? (preview && preview.collisions.length ? '重なるので折れない' : 'もう一度タップで折る！') : label;
+    b.style.left = cx + 'px'; b.style.top = cy + 'px';
+    b.onclick = e => { e.stopPropagation(); onArrow(side); };
+    desk.append(b);
+  }
+  if (!preview) return;
+  // 折られる範囲・ゴースト・攻撃範囲・衝突
+  const f = {axis: sel.axis, c: sel.c, side: sel.side};
+  const zx0 = f.axis === 'v' ? (f.side === 'a' ? sh.x0 : f.c) : sh.x0, zx1 = f.axis === 'v' ? (f.side === 'a' ? f.c : sh.x1) : sh.x1;
+  const zy0 = f.axis === 'h' ? (f.side === 'a' ? sh.y0 : f.c) : sh.y0, zy1 = f.axis === 'h' ? (f.side === 'a' ? f.c : sh.y1) : sh.y1;
+  desk.append(place(el('div', 'foldzone'), zx0, zy0, zx1 - zx0, zy1 - zy0));
+  const ps = preview.state;
+  for (const u of ps.units){ if (u.dead || !preview.moved.has(u.id)) continue; const e = place(el('div', 'unit ghost'), u.x, u.y); e.innerHTML = unitSVG(u); desk.append(e); }
+  if (preview.collisions.length){ preview.collisions.forEach(([x, y]) => desk.append(place(el('div', 'coll'), x, y))); return; }
+  const a = resolveAttack(ps);
+  const objCells = new Set(a.objHit.map(o => o.x + ',' + o.y));
+  a.hits.forEach(k => { const [x, y] = k.split(',').map(Number); desk.append(place(el('div', 'atk' + (objCells.has(k) ? ' obj' : '')), x, y)); });
+}
+function updateHUD(){
+  const st = STAGES[stageIdx];
+  $('#stageNo').textContent = `第${stageIdx + 1}幕`;
+  $('#stageName').textContent = st.name;
+  const m = $('#moves'); m.innerHTML = '残り ';
+  for (let i = 0; i < st.par; i++){ const d = el('i'); if (i >= S.movesLeft) d.classList.add('used'); m.append(d); }
+  m.append(document.createTextNode(` ${S.movesLeft}/${st.par}`));
+  $('#undoBtn').disabled = !history.length || busy;
+  $('#muteBtn').textContent = save.muted ? '🔇' : '🔊';
+}
+function setMsg(t, warn){ const m = $('#msg'); m.textContent = t; m.className = warn ? 'warn' : ''; }
+
+// ===== 操作 =====
+let result = null;
+function selectCrease(axis, c){
+  if (busy || result) return;
+  Sound.tick();
+  if (sel && sel.axis === axis && sel.c === c && !sel.side){ sel = null; render(); setMsg('折り目をえらんでね'); return; }
+  sel = {axis, c, side: null};
+  const sides = ['a', 'b'].filter(s => canFoldSide(S, axis, c, s));
+  if (sides.length === 1){ preview(sides[0]); return; }
+  render(); setMsg('どちら側を折る？ 矢印をタップすると、折ったあとの様子が見えるよ');
+}
+function preview(side){
+  sel.side = side;
+  const f = {axis: sel.axis, c: sel.c, side};
+  const r = applyFold(S, f);
+  render(r);
+  if (r.collisions.length) setMsg('ユニットが同じマスに重なってしまうので、この折り方はできません', true);
+  else { const a = resolveAttack(r.state); setMsg(a.objHit.length ? '⚠ 守るべきものに攻撃が当たってしまう！' : a.killed.length ? `この折り方で敵を${a.killed.length}体倒せる。もう一度タップで折る！` : '赤いマスが攻撃範囲。もう一度タップで折る'); if (a.objHit.length) $('#msg').className = 'warn'; }
+}
+function onArrow(side){
+  if (busy) return;
+  if (sel.side === side){ const r = applyFold(S, {axis: sel.axis, c: sel.c, side}); if (r.collisions.length){ Sound.bad(); return; } doFold({axis: sel.axis, c: sel.c, side}); }
+  else { Sound.tick(); preview(side); }
+}
+let justSwiped = 0;
+desk.addEventListener('click', e => {
+  if (busy || result || Date.now() - justSwiped < 400) return;
+  const z = e.target.closest('.cz'); if (z){ selectCrease(z.dataset.axis, +z.dataset.c); return; }
+  if (!e.target.closest('button') && sel){ sel = null; render(); setMsg('折り目をえらんでね'); }
+});
+// スワイプで折る（プレビューまで。もう一度タップで実行）
+let sw = null;
+desk.addEventListener('pointerdown', e => { if (busy || result || e.target.closest('button')) return; const r = desk.getBoundingClientRect(); sw = {x: e.clientX - r.left, y: e.clientY - r.top, id: e.pointerId}; });
+desk.addEventListener('pointerup', e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const r = desk.getBoundingClientRect(), ex = e.clientX - r.left, ey = e.clientY - r.top, dx = ex - sw.x, dy = ey - sw.y;
+  const s0 = sw; sw = null;
+  if (Math.hypot(dx, dy) < 30) return;
+  justSwiped = Date.now();
+  const sh = S.sheet;
+  if (Math.abs(dx) > Math.abs(dy)){
+    const mid = ((s0.x + ex) / 2 - OX) / cell; let c = Math.round(mid); c = Math.max(sh.x0 + 1, Math.min(sh.x1 - 1, c));
+    const side = dx < 0 ? 'b' : 'a';
+    if (!canFoldSide(S, 'v', c, side)){ setMsg('大きい側は折れません（小さい側か同じ大きさの側だけ）', true); Sound.bad(); return; }
+    sel = {axis: 'v', c, side: null}; preview(side);
+  } else {
+    const mid = ((s0.y + ey) / 2 - OY) / cell; let c = Math.round(mid); c = Math.max(sh.y0 + 1, Math.min(sh.y1 - 1, c));
+    const side = dy < 0 ? 'b' : 'a';
+    if (!canFoldSide(S, 'h', c, side)){ setMsg('大きい側は折れません（小さい側か同じ大きさの側だけ）', true); Sound.bad(); return; }
+    sel = {axis: 'h', c, side: null}; preview(side);
+  }
+});
+desk.addEventListener('pointercancel', () => sw = null);
+
+// ===== 折る（アニメーション → 攻撃） =====
+const wait = ms => new Promise(r => setTimeout(r, ms * ANIM));
+async function doFold(f){
+  busy = true;
+  const r = applyFold(S, f);
+  history.push(JSON.stringify(S));
+  const sh = S.sheet;
+  const zx0 = f.axis === 'v' ? (f.side === 'a' ? sh.x0 : f.c) : sh.x0, zx1 = f.axis === 'v' ? (f.side === 'a' ? f.c : sh.x1) : sh.x1;
+  const zy0 = f.axis === 'h' ? (f.side === 'a' ? sh.y0 : f.c) : sh.y0, zy1 = f.axis === 'h' ? (f.side === 'a' ? f.c : sh.y1) : sh.y1;
+  sel = null;
+  // 残る側だけ紙を表示し、折る側はフラップとして持ち上げる
+  const keep = r.state.sheet;
+  render({moved: r.moved, state: S, hide: true});
+  paperEl.style.transition = 'none';
+  paperEl.style.left = px(keep.x0) + 'px'; paperEl.style.top = py(keep.y0) + 'px'; paperEl.style.width = (keep.x1 - keep.x0) * cell + 'px'; paperEl.style.height = (keep.y1 - keep.y0) * cell + 'px';
+  desk.querySelectorAll('.handle,.cz,.layer,svg.grid,.crease').forEach(e => e.remove());
+  const flap = place(el('div', 'flap' + (f.axis === 'h' ? ' hz' : '')), zx0, zy0, zx1 - zx0, zy1 - zy0);
+  const front = el('div', 'face'), back = el('div', 'face back');
+  front.style.backgroundImage = getComputedStyle(paperEl).backgroundImage;
+  for (const u of S.units){ if (u.dead || !r.moved.has(u.id)) continue; const e = el('div', 'unit'); e.style.left = (u.x - zx0) * cell + 'px'; e.style.top = (u.y - zy0) * cell + 'px'; e.style.width = e.style.height = cell + 'px'; e.innerHTML = unitSVG(u); front.append(e); }
+  flap.append(front, back);
+  const origin = f.axis === 'v' ? (f.side === 'a' ? 'right center' : 'left center') : (f.side === 'a' ? 'center bottom' : 'center top');
+  const rot = f.axis === 'v' ? (f.side === 'a' ? 'rotateY(180deg)' : 'rotateY(-180deg)') : (f.side === 'a' ? 'rotateX(-180deg)' : 'rotateX(180deg)');
+  flap.style.transformOrigin = origin;
+  desk.append(flap);
+  Sound.fold();
+  flap.animate([{transform: 'rotate(0)', filter: 'brightness(1)'}, {transform: (f.axis === 'v' ? (f.side === 'a' ? 'rotateY(90deg)' : 'rotateY(-90deg)') : (f.side === 'a' ? 'rotateX(-90deg)' : 'rotateX(90deg)')) + ' translateZ(0)', filter: 'brightness(1.08)', offset: .5}, {transform: rot, filter: 'brightness(.97)'}],
+    {duration: 520 * ANIM, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards'});
+  await wait(520);
+  Sound.pata();
+  flap.remove();
+  paperEl.style.transition = '';
+  S = r.state;
+  render();
+  desk.querySelectorAll('.unit').forEach(e => { if (r.moved.has(+e.dataset.id)) e.animate([{transform: 'scale(1.25)', opacity: .3}, {transform: 'scale(1)', opacity: 1}], {duration: 220}); });
+  await wait(240);
+  await attackPhase();
+  busy = false;
+  if (!result) render();
+  updateHUD();
+}
+async function attackPhase(){
+  const a = resolveAttack(S);
+  // 朱色の筆の線
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'grid'); svg.style.zIndex = 15;
+  svg.style.left = '0'; svg.style.top = '0'; svg.setAttribute('width', desk.clientWidth); svg.setAttribute('height', desk.clientHeight);
+  desk.append(svg);
+  const C = (x, y) => [px(x) + cell / 2, py(y) + cell / 2];
+  let i = 0;
+  for (const {u, cells} of a.lines){
+    if (!cells.length){ continue; }
+    const [sx, sy] = C(u.x, u.y);
+    let html = '';
+    if (u.type === 'mage'){ html = `<circle cx="${sx}" cy="${sy}" r="${cell * .2}" fill="none" stroke="#d2452c" stroke-width="${cell * .12}" opacity=".9"><animate attributeName="r" from="${cell * .2}" to="${cell * 1.45}" dur="${.32 * ANIM}s" fill="freeze"/><animate attributeName="opacity" from=".95" to="0" dur="${.45 * ANIM}s" fill="freeze"/></circle>`; }
+    else {
+      const last = cells[cells.length - 1], [tx, ty] = C(last[0], last[1]);
+      const len = Math.hypot(tx - sx, ty - sy) || 1;
+      html = `<path d="M${sx} ${sy}L${tx} ${ty}" stroke="#d2452c" stroke-width="${cell * .16}" stroke-linecap="round" fill="none" opacity=".92" stroke-dasharray="${len}" stroke-dashoffset="${len}"><animate attributeName="stroke-dashoffset" from="${len}" to="0" dur="${.16 * ANIM}s" fill="freeze"/><animate attributeName="opacity" from=".95" to="0" begin="${.25 * ANIM}s" dur="${.35 * ANIM}s" fill="freeze"/></path>
+        <path d="M${sx} ${sy}L${tx} ${ty}" stroke="#fff6e0" stroke-width="${cell * .04}" stroke-linecap="round" fill="none" opacity=".8" stroke-dasharray="${len}" stroke-dashoffset="${len}"><animate attributeName="stroke-dashoffset" from="${len}" to="0" dur="${.16 * ANIM}s" fill="freeze"/><animate attributeName="opacity" from=".8" to="0" begin="${.25 * ANIM}s" dur="${.3 * ANIM}s" fill="freeze"/></path>`;
+    }
+    cells.forEach(([x, y]) => { html += `<rect x="${px(x) + 3}" y="${py(y) + 3}" width="${cell - 6}" height="${cell - 6}" rx="3" fill="#d2452c" opacity="0"><animate attributeName="opacity" values="0;.35;0" dur="${.5 * ANIM}s" fill="freeze"/></rect>`; });
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = html; svg.append(g);
+    Sound.hyoshigi(i++);
+    await wait(110);
+  }
+  await wait(200);
+  if (a.objHit.length){
+    a.objHit.forEach(o => { const e = desk.querySelector(`.unit[data-id="${o.id}"]`); if (e) e.animate([{transform: 'translateX(-4px)'}, {transform: 'translateX(4px)'}], {duration: 80, iterations: 6}); });
+    Sound.bad();
+    await wait(450);
+    svg.remove();
+    return fail('守るべき' + (a.objHit[0].type === 'villager' ? '村人' : '宝箱') + 'に攻撃が当たってしまった…');
+  }
+  if (a.killed.length){
+    Sound.taiko();
+    for (const k of a.killed){
+      const u = S.units.find(v => v.id === k.id); u.dead = true;
+      const e = desk.querySelector(`.unit[data-id="${k.id}"]`); if (e) e.classList.add('dead');
+      confetti(px(u.x) + cell / 2, py(u.y) + cell / 2);
+    }
+    await wait(450);
+  }
+  svg.remove();
+  if (!S.units.some(u => !u.dead && u.team === 'enemy')) return win();
+  if (S.movesLeft <= 0) return fail('手数を使い切ってしまった。敵がまだ残っている…');
+  setMsg(a.killed.length ? `${a.killed.length}体撃破！ 残りの敵 ${S.units.filter(u => !u.dead && u.team === 'enemy').length}体` : '攻撃は当たらなかった。次の折り目をえらんでね');
+}
+
+// ===== 紙吹雪 =====
+const parts = []; let fxRaf = 0;
+function confetti(x, y){
+  const cols = ['#d2452c', '#2B4C7E', '#C5A059', '#f4ecd8', '#2C2C2C', '#e8a0a8'];
+  for (let i = 0; i < 46; i++){ const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4; parts.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: Math.random() * 6, vr: (Math.random() - .5) * .4, w: 4 + Math.random() * 5, h: 3 + Math.random() * 4, c: cols[i % cols.length], life: 60 + Math.random() * 40, ph: Math.random() * 6}); }
+  if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop);
+}
+function fxLoop(){
+  const g = fx.getContext('2d'), k = devicePixelRatio;
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, fx.width, fx.height);
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.life--; p.vy += .14; p.vx *= .985; p.vy *= .985; p.x += p.vx + Math.sin(p.life * .2 + p.ph) * .6; p.y += p.vy; p.r += p.vr;
+    if (p.life <= 0){ parts.splice(i, 1); continue; }
+    g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.abs(Math.cos(p.life * .15 + p.ph))); g.globalAlpha = Math.min(1, p.life / 30); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+  }
+  fxRaf = parts.length ? requestAnimationFrame(fxLoop) : 0;
+  if (!fxRaf) g.clearRect(0, 0, fx.width, fx.height);
+}
+
+// ===== 勝敗 =====
+function modal(html, buttons){
+  const m = el('div', 'modal'); const c = el('div', 'card'); c.style.backgroundImage = getComputedStyle(paperEl).backgroundImage; c.innerHTML = html;
+  const row = el('div', 'btns'); buttons.forEach(([t, fn, cls]) => { const b = el('button', 'btn' + (cls ? ' ' + cls : '')); b.textContent = t; b.onclick = () => { m.remove(); fn(); }; row.append(b); });
+  c.append(row); m.append(c); document.body.append(m); return m;
+}
+function win(){
+  result = 'win'; save.cleared[stageIdx] = Math.max(save.cleared[stageIdx] || 0, 1); persist();
+  Sound.clear(); setMsg('見事！');
+  const used = STAGES[stageIdx].par - S.movesLeft;
+  for (let i = 0; i < 4; i++) setTimeout(() => confetti(OX + Math.random() * N * cell, OY + Math.random() * N * cell * .5), i * 180);
+  const last = stageIdx >= STAGES.length - 1;
+  setTimeout(() => modal(`<div class="stamp">見事</div><h2>${last ? '全幕制覇！' : '第' + (stageIdx + 1) + '幕 クリア'}</h2><p>「${STAGES[stageIdx].name}」<br>${used}手で敵をすべて倒した（手数 ${used}/${STAGES[stageIdx].par}）</p>${last ? '<p>すべての戦場を折りたたんだ。おみごと！</p>' : ''}`,
+    last ? [['ステージ選択', showMenu], ['もう一度', () => loadStage(stageIdx)]] : [['もう一度', () => loadStage(stageIdx)], ['次の幕へ ▶', () => loadStage(stageIdx + 1), 'ai']]), 700);
+}
+function fail(reason){
+  result = 'fail'; Sound.fail(); setMsg(reason, true);
+  setTimeout(() => modal(`<h2>失敗…</h2><p>${reason}</p>`, [['1手戻す', () => { result = null; undo(); }], ['やり直す', () => loadStage(stageIdx), 'ai']]), 500);
+}
+function undo(){ if (busy || !history.length) return; S = JSON.parse(history.pop()); result = null; sel = null; Sound.tick(); render(); setMsg('1手戻した'); }
+function loadStage(i){
+  stageIdx = i; const st = STAGES[i]; N = st.size || BOARD_N;
+  S = makeState(st, N); history = []; sel = null; result = null; busy = false;
+  layout(); render();
+  setMsg(`第${i + 1}幕「${st.name}」— ${st.par}手以内に敵を全滅させよ`);
+}
+
+// ===== メニュー・凡例 =====
+function showMenu(){
+  const list = STAGES.map((s, i) => `<button class="stg${save.cleared[i] ? ' done' : ''}" data-i="${i}"><span class="no">${save.cleared[i] ? '✓' : i + 1}</span><span><b>第${i + 1}幕　${s.name}</b><small>手数 ${s.par}・敵 ${s.units.filter(u => u.team === 'enemy').length}体${s.units.some(u => u.team === 'object') ? '・守るものあり' : ''}</small></span></button>`).join('');
+  const m = modal(`<p class="logo">Fold Tactics<small>フォールド・タクティクス</small></p>
+    <div class="howto">1枚の和紙を<b>折りたたんで</b>戦場をゆがめ、味方（藍）の攻撃位置へ敵（墨）を運ぼう。<br>
+    ・紙のふちの<b>▼▶タブ</b>か折り目をタップ → 矢印で折る側をえらぶ → <b>もう一度タップで折る</b>（スワイプでもOK）<br>
+    ・折られた側のユニットは<b>鏡写しに移動し、向きも裏返る</b><br>・折るたびに味方が一斉に攻撃。<b>金色</b>に当てたら失敗<br>・小さい側（か同じ大きさ）しか折れない。重なる折り方はできない</div>
+    <div class="stagelist">${list}</div>`, [['とじる', () => {}]]);
+  m.querySelectorAll('.stg').forEach(b => b.onclick = () => { m.remove(); Sound.init(); loadStage(+b.dataset.i); });
+}
+function buildLegend(){
+  const info = [['knight', 'ナイト', '正面1マス'], ['archer', 'アーチャー', 'ちょうど3マス先'], ['lancer', 'ランサー', '当たるまで一直線'], ['mage', 'メイジ', '周り8マス']];
+  $('#legend').innerHTML = info.map(([t, n, d]) => {
+    const fake = {sheet: {x0: 0, y0: 0, x1: 5, y1: 5}, units: [{team: 'ally', type: t, x: 2, y: 4, dir: 0}]};
+    if (t === 'mage') fake.units[0].y = 2;
+    const cells = attackCells(fake, fake.units[0]);
+    let s = '<svg class="mini" viewBox="0 0 50 50"><rect width="50" height="50" fill="#f4ecd8" rx="3"/>';
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++){ const hit = cells.some(([a, b]) => a === x && b === y); const me = x === fake.units[0].x && y === fake.units[0].y; s += `<rect x="${x * 10 + .5}" y="${y * 10 + .5}" width="9" height="9" fill="${me ? '#2B4C7E' : hit ? '#d2452c' : '#e6dcc4'}" opacity="${hit ? .8 : 1}"/>`; }
+    return `<div class="lg">${s}</svg><span><b>${n}</b>${d}</span></div>`;
+  }).join('');
+}
+
+// ===== サウンド（Web Audio） =====
+const Sound = (() => {
+  let ac = null, noise = null;
+  function init(){ if (ac){ if (ac.state === 'suspended') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const on = () => { init(); return ac && !save.muted; };
+  function nz(t, dur, vol, type, f0, f1, q = 1){ const s = ac.createBufferSource(); s.buffer = noise; const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur); const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(.03, dur / 3)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .05); }
+  function osc(t, type, f0, f1, dur, vol){ const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + .05); }
+  function pluck(t, f, vol = .2){ const o = ac.createOscillator(), o2 = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2; fl.type = 'lowpass'; fl.frequency.setValueAtTime(f * 6, t); fl.frequency.exponentialRampToValueAtTime(f * 1.2, t + .4); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .9); o.connect(fl); o2.connect(fl); fl.connect(g); g.connect(ac.destination); o.start(t); o2.start(t); o.stop(t + 1); o2.stop(t + 1); }
+  return {
+    init,
+    tick(){ if (!on()) return; const t = ac.currentTime; osc(t, 'sine', 1400, 900, .05, .08); },
+    fold(){ if (!on()) return; const t = ac.currentTime; nz(t, .38, .35, 'bandpass', 900, 3800, .8); nz(t + .05, .3, .15, 'highpass', 3000, 6000); },
+    pata(){ if (!on()) return; const t = ac.currentTime; nz(t, .12, .55, 'lowpass', 900, 200, .7); osc(t, 'sine', 150, 60, .16, .35); },
+    hyoshigi(i){ if (!on()) return; const t = ac.currentTime; const f = 1700 + (i % 3) * 120; osc(t, 'sine', f, f * .97, .07, .35); osc(t, 'triangle', f * 2.7, null, .03, .12); nz(t, .03, .25, 'bandpass', 2500, null, 3); },
+    taiko(){ if (!on()) return; const t = ac.currentTime; osc(t, 'sine', 110, 48, .55, .8); nz(t, .25, .35, 'lowpass', 400, 120, .7); osc(t + .14, 'sine', 95, 45, .4, .45); },
+    bad(){ if (!on()) return; const t = ac.currentTime; osc(t, 'square', 220, 140, .25, .08); osc(t + .12, 'square', 180, 110, .3, .08); },
+    fail(){ if (!on()) return; const t = ac.currentTime; [440, 392, 329.6, 293.7].forEach((f, i) => pluck(t + i * .18, f / 2, .18)); },
+    clear(){ if (!on()) return; const t = ac.currentTime; [293.7, 329.6, 392, 440, 493.9, 587.3].forEach((f, i) => pluck(t + i * .11, f, .2)); pluck(t + .75, 587.3 * 1.25, .16); pluck(t + .75, 880, .14); },
+  };
+})();
+
+// ===== 起動 =====
+$('#undoBtn').onclick = undo;
+$('#resetBtn').onclick = () => { if (busy) return; Sound.tick(); loadStage(stageIdx); };
+$('#hintBtn').onclick = () => { Sound.tick(); modal(`<h2>ヒント</h2><p>${STAGES[stageIdx].hint}</p><p style="font-size:12px;opacity:.7">紙のふちのタブ（▼▶）で折り目をえらび、矢印で折る側を決めると、移動先（うすい影）と攻撃範囲（赤）が見えます。</p>`, [['わかった', () => {}]]); };
+$('#menuBtn').onclick = () => { Sound.tick(); showMenu(); };
+$('#muteBtn').onclick = () => { save.muted = !save.muted; persist(); Sound.init(); updateHUD(); };
+window.addEventListener('keydown', e => { if (e.key === 'z' || e.key === 'u') undo(); if (e.key === 'r') loadStage(stageIdx); if (e.key === 'Escape' && sel){ sel = null; render(); } });
+window.addEventListener('resize', () => { if (!busy){ layout(); render(sel && sel.side ? applyFold(S, sel) : null); } });
+document.addEventListener('pointerdown', () => Sound.init(), {once: true});
+buildLegend();
+loadStage(Math.min(STAGES.length - 1, Object.keys(save.cleared).length));
+showMenu();
+
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>
+</body>
+</html>

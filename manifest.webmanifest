@@ -1,0 +1,2 @@
+{"name": "Fold Tactics（フォールド・タクティクス）", "short_name": "Fold Tactics", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#b9a58a", "theme_color": "#b9a58a", "lang": "ja",
+ "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
